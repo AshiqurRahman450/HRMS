@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   RefreshCw,
   XCircle,
+  ExternalLink,
 } from 'lucide-react';
 import api, { getOfferPdfUrl } from '../../services/api';
 import {
@@ -55,8 +56,46 @@ export default function OffersPage() {
   const [saving, setSaving] = useState(false);
 
   const [previewOffer, setPreviewOffer] = useState(null);
+  const [previewBlobUrl, setPreviewBlobUrl] = useState('');
+  const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewError, setPreviewError] = useState('');
   const [acceptModal, setAcceptModal] = useState(null);
   const [acceptForm, setAcceptForm] = useState({ accepted: true, confirmedJoiningDate: '', remarks: '' });
+
+  const openPdfPreview = async (offer) => {
+    setPreviewOffer(offer);
+    setPreviewLoading(true);
+    setPreviewError('');
+    if (previewBlobUrl) {
+      URL.revokeObjectURL(previewBlobUrl);
+      setPreviewBlobUrl('');
+    }
+    try {
+      const res = await api.get(`/offers/${offer._id}/pdf?refresh=true`, { responseType: 'blob' });
+      const blob = new Blob([res.data], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      setPreviewBlobUrl(url);
+    } catch (err) {
+      setPreviewError(extractErrorMessage(err, 'Failed to load PDF preview.'));
+    } finally {
+      setPreviewLoading(false);
+    }
+  };
+
+  const closePdfPreview = () => {
+    if (previewBlobUrl) {
+      URL.revokeObjectURL(previewBlobUrl);
+      setPreviewBlobUrl('');
+    }
+    setPreviewOffer(null);
+    setPreviewError('');
+  };
+
+  useEffect(() => {
+    return () => {
+      if (previewBlobUrl) URL.revokeObjectURL(previewBlobUrl);
+    };
+  }, [previewBlobUrl]);
 
   const load = async () => {
     setLoading(true);
@@ -258,13 +297,13 @@ export default function OffersPage() {
                     <td className="py-3.5 px-4 text-right">
                       <div className="inline-flex flex-wrap justify-end gap-1.5">
                         <button
-                          onClick={() => setPreviewOffer(o)}
+                          onClick={() => openPdfPreview(o)}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
                         >
                           <Eye className="w-3.5 h-3.5" /> Preview PDF
                         </button>
                         <a
-                          href={getOfferPdfUrl(o._id, true)}
+                          href={`${getOfferPdfUrl(o._id, true)}&refresh=true`}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700"
                         >
                           <Download className="w-3.5 h-3.5" /> PDF
@@ -486,27 +525,56 @@ export default function OffersPage() {
       {/* Inline PDF Preview Modal */}
       <Modal
         open={Boolean(previewOffer)}
-        onClose={() => setPreviewOffer(null)}
-        title={`Offer Letter Preview — ${previewOffer?.offerNumber}`}
+        onClose={closePdfPreview}
+        title={`Offer Letter Preview — ${previewOffer?.candidateId}`}
         subtitle={`${previewOffer?.candidateName} (${previewOffer?.candidateId}) — 2-Page Official Alpha Elevators Offer PDF`}
         maxWidth="max-w-4xl"
       >
         {previewOffer && (
           <div className="space-y-3">
-            <iframe
-              title="Offer Letter PDF Preview"
-              src={getOfferPdfUrl(previewOffer._id, false)}
-              className="w-full h-[65vh] rounded-lg border border-slate-200"
-            />
-            <div className="flex justify-end gap-2">
-              <a href={getOfferPdfUrl(previewOffer._id, true)} className="btn-secondary">
+            {previewLoading ? (
+              <div className="h-[65vh] flex items-center justify-center rounded-lg border border-slate-200 bg-slate-50">
+                <LoadingSpinner label="Rendering Alpha Elevators Offer Letter PDF..." />
+              </div>
+            ) : previewError ? (
+              <div className="h-[40vh] flex flex-col items-center justify-center rounded-lg border border-rose-200 bg-rose-50/60 p-6 text-center">
+                <p className="text-sm font-semibold text-rose-800">{previewError}</p>
+                <button onClick={() => openPdfPreview(previewOffer)} className="btn-secondary mt-3 text-xs">
+                  Retry Preview
+                </button>
+              </div>
+            ) : (
+              <object
+                data={previewBlobUrl}
+                type="application/pdf"
+                className="w-full h-[65vh] rounded-lg border border-slate-200 bg-slate-100"
+              >
+                <iframe
+                  title="Offer Letter PDF Preview"
+                  src={previewBlobUrl}
+                  className="w-full h-[65vh] rounded-lg border border-slate-200"
+                />
+              </object>
+            )}
+            <div className="flex flex-wrap justify-end gap-2">
+              {previewBlobUrl && (
+                <a
+                  href={previewBlobUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="btn-secondary"
+                >
+                  <ExternalLink className="w-4 h-4" /> Open in New Tab
+                </a>
+              )}
+              <a href={`${getOfferPdfUrl(previewOffer._id, true)}&refresh=true`} className="btn-secondary">
                 <Download className="w-4 h-4" /> Download PDF
               </a>
               {['Draft', 'Pending Approval', 'Approved'].includes(previewOffer.status) && (
                 <button
                   onClick={() => {
                     const target = previewOffer;
-                    setPreviewOffer(null);
+                    closePdfPreview();
                     handleApproveAndSend(target);
                   }}
                   className="btn-primary"

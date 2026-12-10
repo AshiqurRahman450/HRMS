@@ -124,8 +124,8 @@ export async function generateOfferLetterPDF(offer) {
   const offersDir = path.join(UPLOADS_ROOT, 'offers');
   fs.mkdirSync(offersDir, { recursive: true });
 
-  const safeRef = String(offer.offerNumber || 'OFFER').replace(/[^a-zA-Z0-9_-]/g, '_');
-  const fileName = `${safeRef}_v${offer.version || 1}_${Date.now()}.pdf`;
+  const safeRef = String(offer.candidateId || offer.offerNumber || 'OFFER').replace(/[^a-zA-Z0-9_-]/g, '_');
+  const fileName = `Offer_${safeRef}_v${offer.version || 1}_${Date.now()}.pdf`;
   const absolutePath = path.join(offersDir, fileName);
   const publicUrl = `/uploads/offers/${fileName}`;
 
@@ -134,7 +134,7 @@ export async function generateOfferLetterPDF(offer) {
       size: 'A4',
       margins: { top: 36, bottom: 36, left: 50, right: 50 },
       info: {
-        Title: `Offer Letter - ${offer.candidateName} (${offer.offerNumber})`,
+        Title: `Offer Letter - ${offer.candidateName} (${offer.candidateId})`,
         Author: settings.companyName || 'ALPHA ELEVATORS',
         Subject: `Job Offer – ${offer.designation}`,
       },
@@ -150,14 +150,9 @@ export async function generateOfferLetterPDF(offer) {
     const leftX = 50;
     const contentW = doc.page.width - 100;
 
-    // Reference No & Candidate ID on same row
-    doc.font('Helvetica-Bold').fontSize(10).fillColor('#0F172A');
-    doc.text(offer.offerNumber, leftX, y, { width: contentW / 2 });
-    doc.font('Helvetica-Bold').fontSize(9.5).fillColor('#0E7490');
-    doc.text(`Candidate ID: ${offer.candidateId}`, leftX + contentW / 2, y, {
-      width: contentW / 2,
-      align: 'right',
-    });
+    // Candidate ID in official header reference position (replaces AE:HRD:OL:... code)
+    doc.font('Helvetica-Bold').fontSize(10.5).fillColor('#0F172A');
+    doc.text(offer.candidateId || offer.offerNumber, leftX, y, { width: contentW });
 
     y += 18;
     doc.font('Helvetica-Bold').fontSize(10).fillColor('#0F172A');

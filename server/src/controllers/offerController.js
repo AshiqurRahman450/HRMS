@@ -289,12 +289,10 @@ export const approveAndSendOffer = asyncHandler(async (req, res) => {
     throw new AppError('All required offer details (designation, department, date of joining, CTC) must be complete before approval.', 400);
   }
 
-  // Regenerate PDF if missing on disk
-  if (!offer.pdfPath || !fs.existsSync(offer.pdfPath)) {
-    const pdfResult = await generateOfferLetterPDF(offer);
-    offer.pdfPath = pdfResult.absolutePath;
-    offer.pdfUrl = pdfResult.publicUrl;
-  }
+  // Always regenerate fresh PDF before dispatch so latest Candidate ID & template edits are included
+  const pdfResult = await generateOfferLetterPDF(offer);
+  offer.pdfPath = pdfResult.absolutePath;
+  offer.pdfUrl = pdfResult.publicUrl;
 
   offer.status = 'Sent';
   offer.approvedBy = req.user._id;
@@ -570,17 +568,20 @@ export const downloadOfferPdf = asyncHandler(async (req, res) => {
     throw new AppError('Forbidden: You do not have access to this offer letter PDF.', 403);
   }
 
-  if (!offer.pdfPath || !fs.existsSync(offer.pdfPath)) {
+  if (req.query.refresh === 'true' || !offer.pdfPath || !fs.existsSync(offer.pdfPath)) {
     const pdfResult = await generateOfferLetterPDF(offer);
     offer.pdfPath = pdfResult.absolutePath;
     offer.pdfUrl = pdfResult.publicUrl;
     await offer.save();
   }
 
+  const downloadFileId = String(offer.candidateId || offer.offerNumber || 'Offer_Letter').replace(/[^a-zA-Z0-9_-]/g, '_');
+  res.removeHeader('X-Frame-Options');
+  res.setHeader('Cache-Control', 'no-store');
   res.setHeader('Content-Type', 'application/pdf');
   res.setHeader(
     'Content-Disposition',
-    `${req.query.download === 'true' ? 'attachment' : 'inline'}; filename="${offer.offerNumber.replace(/[^a-zA-Z0-9_-]/g, '_')}.pdf"`
+    `${req.query.download === 'true' ? 'attachment' : 'inline'}; filename="Offer_Letter_${downloadFileId}.pdf"`
   );
   fs.createReadStream(offer.pdfPath).pipe(res);
 });
