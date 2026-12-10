@@ -1,0 +1,110 @@
+import fs from 'fs';
+import path from 'path';
+import multer from 'multer';
+import { v2 as cloudinary } from 'cloudinary';
+import { fileURLToPath } from 'url';
+import { env } from '../config/env.js';
+import { AppError } from '../utils/helpers.js';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+export const UPLOADS_ROOT = path.resolve(__dirname, '../../uploads');
+
+if (env.STORAGE_PROVIDER === 'cloudinary' && env.CLOUDINARY_CLOUD_NAME) {
+  cloudinary.config({
+    cloud_name: env.CLOUDINARY_CLOUD_NAME,
+    api_key: env.CLOUDINARY_API_KEY,
+    api_secret: env.CLOUDINARY_API_SECRET,
+  });
+}
+
+const ALLOWED_RESUME_MIMES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+];
+
+const ALLOWED_DOC_MIMES = [
+  'application/pdf',
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+];
+
+const ALLOWED_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+
+function makeDiskStorage(subFolder) {
+  const dest = path.join(UPLOADS_ROOT, subFolder);
+  fs.mkdirSync(dest, { recursive: true });
+  return multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, dest),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const base = path
+        .basename(file.originalname, ext)
+        .replace(/[^a-zA-Z0-9_-]/g, '_')
+        .slice(0, 40);
+      cb(null, `${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${base}${ext}`);
+    },
+  });
+}
+
+function makeFileFilter(allowedMimes, label) {
+  return (_req, file, cb) => {
+    if (allowedMimes.includes(file.mimetype)) {
+      return cb(null, true);
+    }
+    return cb(new AppError(`Invalid file type for ${label}. Allowed: PDF, DOC/DOCX, or standard image formats.`, 400));
+  };
+}
+
+export const uploadResume = multer({
+  storage: makeDiskStorage('resumes'),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: makeFileFilter(ALLOWED_RESUME_MIMES, 'resume (PDF/DOC/DOCX max 5MB)'),
+});
+
+export const uploadOnboardingDoc = multer({
+  storage: makeDiskStorage('onboarding'),
+  limits: { fileSize: 8 * 1024 * 1024 },
+  fileFilter: makeFileFilter(ALLOWED_DOC_MIMES, 'onboarding document (PDF/JPG/PNG/DOC max 8MB)'),
+});
+
+export const uploadBrandingLogo = multer({
+  storage: makeDiskStorage('branding'),
+  limits: { fileSize: 3 * 1024 * 1024 },
+  fileFilter: makeFileFilter(ALLOWED_IMAGE_MIMES, 'company logo (PNG/JPG/WEBP max 3MB)'),
+});
+
+export async function finalizeUploadedFile(file, subFolder) {
+  if (!file) return null;
+  if (env.STORAGE_PROVIDER === 'cloudinary' && env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY) {
+    const result = await cloudinary.uploader.upload(file.path, {
+      folder: `alpha-elevators-hrms/${subFolder}`,
+      resource_type: 'auto',
+    });
+    try {
+      fs.unlinkSync(file.path);
+    } catch {
+      // ignore cleanup error
+    }
+    return {
+      url: result.secure_url,
+      originalName: file.originalname,
+      mimeType: file.mimetype,
+      size: file.size,
+      storageProvider: 'cloudinary',
+      publicId: result.public_id,
+    };
+  }
+  return {
+    url: `/uploads/${subFolder}/${file.filename}`,
+    originalName: file.originalname,
+    mimeType: file.mimetype,
+    size: file.size,
+    storageProvider: 'local',
+    publicId: '',
+  };
+}

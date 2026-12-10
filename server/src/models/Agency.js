@@ -1,0 +1,23 @@
+import mongoose from 'mongoose';
+
+const agencySchema = new mongoose.Schema(
+  {
+    agencyCode: { type: String, required: true, unique: true, index: true },
+    name: { type: String, required: true, trim: true },
+    contactPerson: { type: String, required: true, trim: true },
+    email: { type: String, required: true, lowercase: true, trim: true, index: true },
+    phone: { type: String, required: true, trim: true },
+    address: { type: String, trim: true, default: '' },
+    city: { type: String, trim: true, default: '' },
+    gstNumber: { type: String, trim: true, default: '' },
+    commissionTerms: { type: String, trim: true, default: 'Standard 8.33% of Annual CTC post 90 days retention' },
+    status: { type: String, enum: ['Active', 'Inactive'], default: 'Active', index: true },
+    allowSalaryDocumentView: { type: Boolean, default: false },
+    userRef: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+    notes: { type: String, default: '' },
+    createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
+  },
+  { timestamps: true }
+);
+
+export default mongoose.model('Agency', agencySchema);
