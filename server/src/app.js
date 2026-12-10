@@ -48,6 +48,10 @@ app.use('/uploads/branding', express.static(`${UPLOADS_ROOT}/branding`));
 app.use('/uploads/resumes', express.static(`${UPLOADS_ROOT}/resumes`));
 app.use('/uploads/onboarding', express.static(`${UPLOADS_ROOT}/onboarding`));
 
+app.get('/', (req, res) => {
+  res.send('Hello, backend is running HRMS Server!');
+});
+
 app.use('/api', routes);
 
 app.use(notFoundHandler);
