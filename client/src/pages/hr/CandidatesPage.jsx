@@ -274,7 +274,14 @@ export default function CandidatesPage() {
                         </div>
                       </td>
                       <td className="py-3.5 px-4">
-                        <p className="font-semibold text-slate-800">{c.applyingPosition}</p>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <p className="font-semibold text-slate-800">{c.applyingPosition}</p>
+                          {c.jobId && (
+                            <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-navy-50 text-navy-800 border border-navy-200">
+                              {c.jobId}
+                            </span>
+                          )}
+                        </div>
                         <p className="text-xs text-slate-500">{c.department} &bull; {c.experience || 0} yrs</p>
                       </td>
                       <td className="py-3.5 px-4">

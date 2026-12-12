@@ -95,20 +95,48 @@ export default function EmployeeProfilePage() {
           </h3>
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div>
-              <p className="text-slate-400">Work Email</p>
+              <p className="text-slate-400">Personal Email</p>
               <p className="font-semibold text-navy-900 mt-0.5 truncate">{profile.email}</p>
             </div>
             <div>
-              <p className="text-slate-400">Mobile</p>
+              <p className="text-slate-400">Office Email</p>
+              <p className="font-semibold text-navy-900 mt-0.5 truncate">{profile.officeEmail || '—'}</p>
+            </div>
+            <div>
+              <p className="text-slate-400">Mobile (Primary)</p>
               <p className="font-semibold text-navy-900 mt-0.5">{profile.mobile}</p>
+            </div>
+            <div>
+              <p className="text-slate-400">Mobile 2 / Official</p>
+              <p className="font-semibold text-navy-900 mt-0.5">{profile.mobile2 || '—'}</p>
             </div>
             <div>
               <p className="text-slate-400">Date of Birth</p>
               <p className="font-semibold text-navy-900 mt-0.5">{formatDate(profile.dob)}</p>
             </div>
             <div>
-              <p className="text-slate-400">Gender</p>
-              <p className="font-semibold text-navy-900 mt-0.5">{profile.gender || '—'}</p>
+              <p className="text-slate-400">Gender / Blood Group</p>
+              <p className="font-semibold text-navy-900 mt-0.5">
+                {profile.gender || '—'} &bull; {profile.bloodGroup || '—'}
+              </p>
+            </div>
+            <div>
+              <p className="text-slate-400">Marital Status</p>
+              <p className="font-semibold text-navy-900 mt-0.5">{profile.maritalStatus || '—'}</p>
+            </div>
+            <div>
+              <p className="text-slate-400">PAN / UAN</p>
+              <p className="font-semibold text-navy-900 mt-0.5">
+                {profile.panNumber || '—'} / {profile.uanNumber || '—'}
+              </p>
+            </div>
+            <div className="col-span-2">
+              <p className="text-slate-400">Emergency Contact</p>
+              <p className="font-semibold text-navy-900 mt-0.5">
+                {profile.emergencyContactName
+                  ? `${profile.emergencyContactName}${profile.emergencyContactRelationship ? ` (${profile.emergencyContactRelationship})` : ''} — ${profile.emergencyContactPhone || ''}`
+                  : '—'}
+              </p>
             </div>
             <div className="col-span-2">
               <p className="text-slate-400">Current Address</p>

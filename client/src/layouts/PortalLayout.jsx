@@ -24,6 +24,8 @@ import {
   Mail,
   CheckCheck,
   KeyRound,
+  Target,
+  ClipboardList,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -37,6 +39,8 @@ const NAV_BY_ROLE = {
       group: 'Overview',
       items: [
         { label: 'HR Dashboard', to: '/hr/dashboard', icon: LayoutDashboard },
+        { label: 'TA Dashboard', to: '/hr/ta-dashboard', icon: Target },
+        { label: 'Onboarding Dashboard', to: '/hr/onboarding-dashboard', icon: ClipboardList },
         { label: 'Recruitment Pipeline', to: '/hr/pipeline', icon: Kanban },
       ],
     },

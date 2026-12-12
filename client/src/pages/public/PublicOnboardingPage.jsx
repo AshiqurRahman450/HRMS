@@ -34,12 +34,29 @@ export default function PublicOnboardingPage() {
     dob: '',
     gender: '',
     mobile: '',
+    mobile2: '',
     email: '',
+    bloodGroup: '',
+    maritalStatus: '',
+    panNumber: '',
+    aadharNumber: '',
+    uanNumber: '',
+    education1: '',
+    education2: '',
+    lastWorkingCompany: '',
+    prevTotalExp: '',
     permanentAddress: '',
     currentAddress: '',
     emergencyContactName: '',
     emergencyContactPhone: '',
-    bloodGroup: '',
+    emergencyContactRelationship: '',
+    spouseName: '',
+    spouseDob: '',
+    dateOfAnniversary: '',
+    kid1Name: '',
+    kid1Dob: '',
+    kid2Name: '',
+    kid2Dob: '',
   });
   const [bankDetails, setBankDetails] = useState({
     accountHolderName: '',
@@ -61,12 +78,29 @@ export default function PublicOnboardingPage() {
         dob: toInputDate(ob.personalInfo?.dob),
         gender: ob.personalInfo?.gender || '',
         mobile: ob.personalInfo?.mobile || '',
+        mobile2: ob.personalInfo?.mobile2 || '',
         email: ob.personalInfo?.email || '',
+        bloodGroup: ob.personalInfo?.bloodGroup || '',
+        maritalStatus: ob.personalInfo?.maritalStatus || '',
+        panNumber: ob.personalInfo?.panNumber || '',
+        aadharNumber: ob.personalInfo?.aadharNumber || '',
+        uanNumber: ob.personalInfo?.uanNumber || '',
+        education1: ob.personalInfo?.education1 || '',
+        education2: ob.personalInfo?.education2 || '',
+        lastWorkingCompany: ob.personalInfo?.lastWorkingCompany || '',
+        prevTotalExp: ob.personalInfo?.prevTotalExp || '',
         permanentAddress: ob.personalInfo?.permanentAddress || '',
         currentAddress: ob.personalInfo?.currentAddress || '',
         emergencyContactName: ob.personalInfo?.emergencyContactName || '',
         emergencyContactPhone: ob.personalInfo?.emergencyContactPhone || '',
-        bloodGroup: ob.personalInfo?.bloodGroup || '',
+        emergencyContactRelationship: ob.personalInfo?.emergencyContactRelationship || '',
+        spouseName: ob.personalInfo?.spouseName || '',
+        spouseDob: toInputDate(ob.personalInfo?.spouseDob),
+        dateOfAnniversary: toInputDate(ob.personalInfo?.dateOfAnniversary),
+        kid1Name: ob.personalInfo?.kid1Name || '',
+        kid1Dob: toInputDate(ob.personalInfo?.kid1Dob),
+        kid2Name: ob.personalInfo?.kid2Name || '',
+        kid2Dob: toInputDate(ob.personalInfo?.kid2Dob),
       });
       setBankDetails({
         accountHolderName: ob.bankDetails?.accountHolderName || ob.personalInfo?.fullName || '',
@@ -285,11 +319,21 @@ export default function PublicOnboardingPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="label-text">Mobile Number *</label>
+                  <label className="label-text">Mobile Number (1) *</label>
                   <input
                     disabled={isLocked}
                     value={personalInfo.mobile}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, mobile: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="label-text">Mobile Number (2) / Alternate</label>
+                  <input
+                    disabled={isLocked}
+                    placeholder="Optional alternate phone"
+                    value={personalInfo.mobile2}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, mobile2: e.target.value })}
                     className="input-field"
                   />
                 </div>
@@ -305,11 +349,104 @@ export default function PublicOnboardingPage() {
                 </div>
                 <div>
                   <label className="label-text">Blood Group</label>
-                  <input
+                  <select
                     disabled={isLocked}
-                    placeholder="e.g., O+, B+"
                     value={personalInfo.bloodGroup}
                     onChange={(e) => setPersonalInfo({ ...personalInfo, bloodGroup: e.target.value })}
+                    className="input-field"
+                  >
+                    <option value="">Select Blood Group</option>
+                    {['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'].map((bg) => (
+                      <option key={bg} value={bg}>
+                        {bg}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="label-text">Marital Status</label>
+                  <select
+                    disabled={isLocked}
+                    value={personalInfo.maritalStatus}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, maritalStatus: e.target.value })}
+                    className="input-field"
+                  >
+                    <option value="">Select Status</option>
+                    <option value="Single">Single</option>
+                    <option value="Married">Married</option>
+                    <option value="Divorced">Divorced</option>
+                    <option value="Widowed">Widowed</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="label-text">PAN Number</label>
+                  <input
+                    disabled={isLocked}
+                    placeholder="ABCDE1234F"
+                    value={personalInfo.panNumber}
+                    onChange={(e) =>
+                      setPersonalInfo({ ...personalInfo, panNumber: e.target.value.toUpperCase() })
+                    }
+                    className="input-field uppercase"
+                  />
+                </div>
+                <div>
+                  <label className="label-text">Aadhar Number</label>
+                  <input
+                    disabled={isLocked}
+                    placeholder="12-digit Aadhar"
+                    value={personalInfo.aadharNumber}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, aadharNumber: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="label-text">UAN Number (if applicable)</label>
+                  <input
+                    disabled={isLocked}
+                    placeholder="12-digit UAN"
+                    value={personalInfo.uanNumber}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, uanNumber: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="label-text">Education Qualification (Primary)</label>
+                  <input
+                    disabled={isLocked}
+                    placeholder="e.g., B.E Mechanical / Diploma"
+                    value={personalInfo.education1}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, education1: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="label-text">Additional Qualification (Edu 2)</label>
+                  <input
+                    disabled={isLocked}
+                    placeholder="Optional"
+                    value={personalInfo.education2}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, education2: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="label-text">Last Working Company</label>
+                  <input
+                    disabled={isLocked}
+                    placeholder="Previous employer or Fresher"
+                    value={personalInfo.lastWorkingCompany}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, lastWorkingCompany: e.target.value })}
+                    className="input-field"
+                  />
+                </div>
+                <div>
+                  <label className="label-text">Previous Total Experience</label>
+                  <input
+                    disabled={isLocked}
+                    placeholder="e.g., 3.5 Years"
+                    value={personalInfo.prevTotalExp}
+                    onChange={(e) => setPersonalInfo({ ...personalInfo, prevTotalExp: e.target.value })}
                     className="input-field"
                   />
                 </div>
@@ -335,23 +472,117 @@ export default function PublicOnboardingPage() {
                     />
                   </div>
                 </div>
-                <div>
-                  <label className="label-text">Emergency Contact Name</label>
-                  <input
-                    disabled={isLocked}
-                    value={personalInfo.emergencyContactName}
-                    onChange={(e) => setPersonalInfo({ ...personalInfo, emergencyContactName: e.target.value })}
-                    className="input-field"
-                  />
+                <div className="sm:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100">
+                  <p className="text-xs font-bold uppercase tracking-wider text-navy-800 mb-3">
+                    Emergency Contact Details
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                      <label className="label-text">Contact Name</label>
+                      <input
+                        disabled={isLocked}
+                        value={personalInfo.emergencyContactName}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, emergencyContactName: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                    <div>
+                      <label className="label-text">Relationship</label>
+                      <input
+                        disabled={isLocked}
+                        placeholder="e.g., Father, Spouse, Brother"
+                        value={personalInfo.emergencyContactRelationship}
+                        onChange={(e) =>
+                          setPersonalInfo({ ...personalInfo, emergencyContactRelationship: e.target.value })
+                        }
+                        className="input-field"
+                      />
+                    </div>
+                    <div>
+                      <label className="label-text">Contact Number</label>
+                      <input
+                        disabled={isLocked}
+                        value={personalInfo.emergencyContactPhone}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, emergencyContactPhone: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div>
-                  <label className="label-text">Emergency Contact Phone</label>
-                  <input
-                    disabled={isLocked}
-                    value={personalInfo.emergencyContactPhone}
-                    onChange={(e) => setPersonalInfo({ ...personalInfo, emergencyContactPhone: e.target.value })}
-                    className="input-field"
-                  />
+                <div className="sm:col-span-2 lg:col-span-3 pt-2 border-t border-slate-100">
+                  <p className="text-xs font-bold uppercase tracking-wider text-navy-800 mb-3">
+                    Family Details (Optional / If Applicable)
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <div>
+                      <label className="label-text">Spouse Name</label>
+                      <input
+                        disabled={isLocked}
+                        value={personalInfo.spouseName}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, spouseName: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                    <div>
+                      <label className="label-text">Spouse Date of Birth</label>
+                      <input
+                        type="date"
+                        disabled={isLocked}
+                        value={personalInfo.spouseDob}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, spouseDob: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                    <div>
+                      <label className="label-text">Date of Anniversary (DOA)</label>
+                      <input
+                        type="date"
+                        disabled={isLocked}
+                        value={personalInfo.dateOfAnniversary}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, dateOfAnniversary: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                    <div>
+                      <label className="label-text">Kid 1 Name</label>
+                      <input
+                        disabled={isLocked}
+                        value={personalInfo.kid1Name}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, kid1Name: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                    <div>
+                      <label className="label-text">Kid 1 DOB</label>
+                      <input
+                        type="date"
+                        disabled={isLocked}
+                        value={personalInfo.kid1Dob}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, kid1Dob: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                    <div className="hidden lg:block" />
+                    <div>
+                      <label className="label-text">Kid 2 Name</label>
+                      <input
+                        disabled={isLocked}
+                        value={personalInfo.kid2Name}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, kid2Name: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                    <div>
+                      <label className="label-text">Kid 2 DOB</label>
+                      <input
+                        type="date"
+                        disabled={isLocked}
+                        value={personalInfo.kid2Dob}
+                        onChange={(e) => setPersonalInfo({ ...personalInfo, kid2Dob: e.target.value })}
+                        className="input-field"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>

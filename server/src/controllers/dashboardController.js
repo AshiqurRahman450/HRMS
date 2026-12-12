@@ -501,3 +501,120 @@ export const getRecruitmentReports = asyncHandler(async (req, res) => {
 
   res.json({ success: true, summary, data: candidates });
 });
+
+export const getOnboardingDashboard = asyncHandler(async (_req, res) => {
+  const [
+    offersAccepted,
+    joiningPending,
+    employeesJoined,
+    onboardingPending,
+    onboardingCompleted,
+    totalEmployees,
+    statusAgg,
+    docAgg,
+    deptEmpAgg,
+    joiningReminders,
+    pendingOnboardingForms,
+    docsAwaitingVerification,
+    recentOnboardings,
+    submittedCount,
+  ] = await Promise.all([
+    Candidate.countDocuments({
+      currentStage: { $in: ['Offer Accepted', 'Joining Pending', 'Joined', 'Onboarding Completed'] },
+    }),
+    Candidate.countDocuments({ currentStage: 'Joining Pending' }),
+    Candidate.countDocuments({ currentStage: { $in: ['Joined', 'Onboarding Completed'] } }),
+    Onboarding.countDocuments({ status: { $nin: ['Completed'] } }),
+    Onboarding.countDocuments({ status: 'Completed' }),
+    Employee.countDocuments({ status: 'Active' }),
+
+    // Onboarding status breakdown
+    Onboarding.aggregate([{ $group: { _id: '$status', count: { $sum: 1 } } }]),
+
+    // Document verification breakdown across all onboarding documents
+    Onboarding.aggregate([
+      { $unwind: '$documents' },
+      { $group: { _id: '$documents.verificationStatus', count: { $sum: 1 } } },
+    ]),
+
+    // Active employees by department
+    Employee.aggregate([
+      { $match: { status: 'Active' } },
+      { $group: { _id: '$department', count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+
+    // 3 Onboarding-related pending queues
+    Reminder.find({ status: { $in: ['Scheduled', 'Sent'] }, hrAction: 'None' })
+      .sort({ joiningDate: 1 })
+      .limit(6)
+      .select('candidateRef candidateId candidateName joiningDate scheduledFor status'),
+    Onboarding.find({ status: { $in: ['Link Sent', 'In Progress', 'Changes Requested'] } })
+      .sort({ createdAt: -1 })
+      .limit(6)
+      .select('candidateRef candidateId personalInfo.fullName status progressPercentage tokenExpiresAt'),
+    Onboarding.find({ status: { $in: ['Submitted', 'Under Verification'] } })
+      .sort({ submittedAt: -1 })
+      .limit(6)
+      .select('candidateRef candidateId personalInfo.fullName status submittedAt documents'),
+
+    // Recent onboardings tracker
+    Onboarding.find()
+      .sort({ updatedAt: -1 })
+      .limit(10)
+      .select(
+        'candidateRef candidateId personalInfo.fullName employmentInfo.designation employmentInfo.department employmentInfo.dateOfJoining status progressPercentage employeeIdGenerated updatedAt'
+      ),
+    Onboarding.countDocuments({ status: { $in: ['Submitted', 'Under Verification', 'Approved', 'Completed'] } }),
+  ]);
+
+  const docOrder = ['Verified', 'Pending', 'Rejected', 'Not Uploaded'];
+  const docMap = new Map(docAgg.map((d) => [d._id, d.count]));
+  const documentVerificationStats = docOrder.map((status) => ({
+    status,
+    count: docMap.get(status) || 0,
+  }));
+
+  const joiningToOnboardingFunnel = [
+    { step: 'Offer Accepted', count: offersAccepted },
+    { step: 'Joining Pending', count: joiningPending },
+    { step: 'Joined', count: employeesJoined },
+    { step: 'Form Submitted', count: submittedCount },
+    { step: 'Completed (EMP ID)', count: onboardingCompleted },
+  ];
+
+  res.json({
+    success: true,
+    data: {
+      stats: {
+        offersAccepted,
+        joiningPending,
+        employeesJoined,
+        onboardingPending,
+        docsAwaitingVerification: docsAwaitingVerification.length,
+        onboardingCompleted,
+        totalEmployees,
+      },
+      pendingActions: {
+        joiningReminders,
+        pendingOnboardingForms,
+        documentsAwaitingVerification: docsAwaitingVerification.map((o) => ({
+          _id: o._id,
+          candidateRef: o.candidateRef,
+          candidateId: o.candidateId,
+          fullName: o.personalInfo?.fullName,
+          status: o.status,
+          submittedAt: o.submittedAt,
+          pendingDocCount: (o.documents || []).filter((d) => d.fileUrl && d.verificationStatus === 'Pending').length,
+        })),
+      },
+      charts: {
+        onboardingStatusDistribution: statusAgg.map((s) => ({ name: s._id || 'Unknown', value: s.count })),
+        joiningToOnboardingFunnel,
+        documentVerificationStats,
+        departmentEmployees: deptEmpAgg.map((d) => ({ department: d._id || 'General', employees: d.count })),
+      },
+      recentOnboardings,
+    },
+  });
+});

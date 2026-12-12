@@ -359,10 +359,13 @@ export default function OnboardingPage() {
             {/* Personal & Bank Summary */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
-                <p className="font-bold text-navy-900 text-sm mb-2">Personal Details</p>
+                <p className="font-bold text-navy-900 text-sm mb-2">Personal & Statutory Details</p>
                 <p><strong>Name:</strong> {reviewModal.personalInfo?.fullName || '—'}</p>
-                <p><strong>DOB / Gender:</strong> {formatDate(reviewModal.personalInfo?.dob)} / {reviewModal.personalInfo?.gender || '—'}</p>
-                <p><strong>Mobile / Email:</strong> {reviewModal.personalInfo?.mobile} / {reviewModal.personalInfo?.email}</p>
+                <p><strong>DOB / Gender / Blood:</strong> {formatDate(reviewModal.personalInfo?.dob)} / {reviewModal.personalInfo?.gender || '—'} / {reviewModal.personalInfo?.bloodGroup || '—'}</p>
+                <p><strong>Marital Status:</strong> {reviewModal.personalInfo?.maritalStatus || '—'}</p>
+                <p><strong>Mobile / Email:</strong> {reviewModal.personalInfo?.mobile}{reviewModal.personalInfo?.mobile2 ? ` / ${reviewModal.personalInfo.mobile2}` : ''} / {reviewModal.personalInfo?.email}</p>
+                <p><strong>PAN / Aadhar / UAN:</strong> {reviewModal.personalInfo?.panNumber || '—'} / {reviewModal.personalInfo?.aadharNumber || '—'} / {reviewModal.personalInfo?.uanNumber || '—'}</p>
+                <p><strong>Emergency Contact:</strong> {reviewModal.personalInfo?.emergencyContactName || '—'} ({reviewModal.personalInfo?.emergencyContactRelationship || '—'}) {reviewModal.personalInfo?.emergencyContactPhone || ''}</p>
                 <p><strong>Permanent Address:</strong> {reviewModal.personalInfo?.permanentAddress || '—'}</p>
               </div>
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">

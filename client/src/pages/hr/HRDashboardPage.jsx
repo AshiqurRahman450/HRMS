@@ -3,19 +3,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import {
   Users,
   UserPlus,
-  SearchCheck,
-  CalendarClock,
-  Award,
-  FileCheck2,
-  Clock,
-  UserCheck,
-  ClipboardList,
   Briefcase,
   Building2,
+  UserCheck,
+  ClipboardList,
   ArrowRight,
-  AlertCircle,
+  Target,
+  ClipboardCheck,
+  FileCheck2,
   BellRing,
-  FileText,
+  SearchCheck,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -26,18 +23,11 @@ import {
   CartesianGrid,
   Tooltip,
   Legend,
-  PieChart,
-  Pie,
-  Cell,
-  AreaChart,
-  Area,
 } from 'recharts';
 import api from '../../services/api';
-import { LoadingSpinner, PageHeader, StatCard, SourceBadge, StatusBadge } from '../../components/UI';
+import { LoadingSpinner, PageHeader, StatCard } from '../../components/UI';
 import { useToast } from '../../context/ToastContext';
-import { extractErrorMessage, formatDate, formatINR } from '../../utils/formatters';
-
-const PIE_COLORS = ['#0F2942', '#00B4BD', '#2563EB', '#6366F1'];
+import { extractErrorMessage } from '../../utils/formatters';
 
 export default function HRDashboardPage() {
   const toast = useToast();
@@ -53,7 +43,7 @@ export default function HRDashboardPage() {
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <LoadingSpinner label="Loading Alpha Elevators HR analytics..." />;
+  if (loading) return <LoadingSpinner label="Loading Alpha Elevators HR overview..." />;
   if (!data) return null;
 
   const { stats, charts, pendingActions } = data;
@@ -61,12 +51,15 @@ export default function HRDashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="HR Command Dashboard"
-        subtitle="Real-time recruitment pipeline, sourcing performance, joining verification & onboarding overview"
+        title="HR Dashboard"
+        subtitle="Executive overview across Workforce, Talent Acquisition, Agencies, and Employee Onboarding"
         actions={
           <>
-            <Link to="/hr/pipeline" className="btn-secondary">
-              Open Kanban Pipeline
+            <Link to="/hr/ta-dashboard" className="btn-secondary">
+              <Target className="w-4 h-4" /> TA Dashboard
+            </Link>
+            <Link to="/hr/onboarding-dashboard" className="btn-secondary">
+              <ClipboardCheck className="w-4 h-4" /> Onboarding Dashboard
             </Link>
             <Link to="/hr/candidates?add=true" className="btn-primary">
               <UserPlus className="w-4 h-4" /> Add Candidate
@@ -75,225 +68,142 @@ export default function HRDashboardPage() {
         }
       />
 
-      {/* 11 Top Statistics KPI Grid */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4">
-        <StatCard label="Total Candidates" value={stats.totalCandidates} icon={Users} accent="navy" onClick={() => navigate('/hr/candidates')} />
-        <StatCard label="New Applications" value={stats.newApplications} icon={UserPlus} accent="blue" onClick={() => navigate('/hr/candidates?stage=New+Application')} />
-        <StatCard label="Screening" value={stats.screening} icon={SearchCheck} accent="teal" onClick={() => navigate('/hr/candidates?stage=Screening')} />
-        <StatCard label="Interviews Scheduled" value={stats.interviewsScheduled} icon={CalendarClock} accent="violet" onClick={() => navigate('/hr/interviews')} />
-        <StatCard label="Selected Candidates" value={stats.selectedCandidates} icon={Award} accent="emerald" onClick={() => navigate('/hr/candidates?stage=Selected')} />
-        <StatCard label="Offers Sent" value={stats.offersSent} icon={FileCheck2} accent="blue" onClick={() => navigate('/hr/offers')} />
-        <StatCard label="Joining Pending" value={stats.joiningPending} icon={Clock} accent="amber" onClick={() => navigate('/hr/joining-reminders')} />
-        <StatCard label="Employees Joined" value={stats.employeesJoined} icon={UserCheck} accent="emerald" onClick={() => navigate('/hr/candidates?stage=Joined')} />
-        <StatCard label="Onboarding Pending" value={stats.onboardingPending} icon={ClipboardList} accent="amber" onClick={() => navigate('/hr/onboarding')} />
+      {/* Executive Organization KPIs */}
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
         <StatCard label="Total Employees" value={stats.totalEmployees} icon={Briefcase} accent="navy" onClick={() => navigate('/hr/employees')} />
         <StatCard label="Active Agencies" value={stats.activeAgencies} icon={Building2} accent="teal" onClick={() => navigate('/hr/agencies')} />
+        <StatCard label="Total Candidates" value={stats.totalCandidates} icon={Users} accent="blue" onClick={() => navigate('/hr/ta-dashboard')} />
+        <StatCard label="Offers Sent" value={stats.offersSent} icon={FileCheck2} accent="violet" onClick={() => navigate('/hr/offers')} />
+        <StatCard label="Employees Joined" value={stats.employeesJoined} icon={UserCheck} accent="emerald" onClick={() => navigate('/hr/onboarding-dashboard')} />
+        <StatCard label="Onboarding Pending" value={stats.onboardingPending} icon={ClipboardList} accent="amber" onClick={() => navigate('/hr/onboarding-dashboard')} />
       </div>
 
-      {/* Pending Action Section (6 Operational Queues) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-        {/* 1. Awaiting Screening */}
-        <div className="card p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
-              <SearchCheck className="w-4 h-4 text-blue-600" /> Awaiting Screening
-            </h3>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700">
-              {pendingActions.awaitingScreening.length}
-            </span>
-          </div>
-          <div className="space-y-2.5 flex-1">
-            {pendingActions.awaitingScreening.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No applications awaiting screening.</p>
-            ) : (
-              pendingActions.awaitingScreening.map((c) => (
-                <Link
-                  key={c._id}
-                  to={`/hr/candidates/${c._id}`}
-                  className="block p-2.5 rounded-lg border border-slate-100 hover:border-blue-200 hover:bg-blue-50/30 transition-colors"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-navy-900 truncate">{c.name}</span>
-                    <SourceBadge source={c.source} />
-                  </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5 truncate">
-                    {c.applyingPosition} &bull; {c.department}
-                  </p>
-                </Link>
-              ))
-            )}
-          </div>
-          <Link to="/hr/candidates?stage=New+Application" className="mt-3 text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
-            Screen applications <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* 2. Upcoming Interviews */}
-        <div className="card p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
-              <CalendarClock className="w-4 h-4 text-violet-600" /> Upcoming Interviews
-            </h3>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-violet-50 text-violet-700">
-              {pendingActions.upcomingInterviews.length}
-            </span>
-          </div>
-          <div className="space-y-2.5 flex-1">
-            {pendingActions.upcomingInterviews.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No upcoming interviews scheduled.</p>
-            ) : (
-              pendingActions.upcomingInterviews.map((iv) => (
-                <div key={iv._id} className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/50">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-navy-900 truncate">{iv.candidateName}</span>
-                    <span className="text-[11px] font-semibold text-violet-700">{formatDate(iv.interviewDate)}</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    {iv.round} &bull; {iv.interviewTime} ({iv.mode})
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-          <Link to="/hr/interviews" className="mt-3 text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
-            Manage interviews <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* 3. Offers Awaiting Approval */}
-        <div className="card p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
-              <FileText className="w-4 h-4 text-cyan-700" /> Offers Awaiting Approval
-            </h3>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-cyan-50 text-cyan-800">
-              {pendingActions.offersAwaitingApproval.length}
-            </span>
-          </div>
-          <div className="space-y-2.5 flex-1">
-            {pendingActions.offersAwaitingApproval.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No pending offer approvals.</p>
-            ) : (
-              pendingActions.offersAwaitingApproval.map((o) => (
-                <div key={o._id} className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/50">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-navy-900 truncate">{o.candidateName}</span>
-                    <StatusBadge status={o.status} />
-                  </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    {o.offerNumber} &bull; {o.designation} &bull; {formatINR(o.ctc)}
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-          <Link to="/hr/offers" className="mt-3 text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
-            Review & approve offers <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* 4. Two-Day Joining Reminders */}
-        <div className="card p-5 flex flex-col border-amber-200/80">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
-              <BellRing className="w-4 h-4 text-amber-600" /> 2-Day Joining Reminders
-            </h3>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800">
-              {pendingActions.joiningReminders.length}
-            </span>
-          </div>
-          <div className="space-y-2.5 flex-1">
-            {pendingActions.joiningReminders.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No pending joining verifications.</p>
-            ) : (
-              pendingActions.joiningReminders.map((r) => (
-                <div key={r._id} className="p-2.5 rounded-lg border border-amber-200/70 bg-amber-50/40">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-bold text-navy-900 truncate">
-                      {r.candidateName} ({r.candidateId})
-                    </span>
-                    <StatusBadge status={r.status} />
-                  </div>
-                  <p className="text-[11px] text-amber-900 mt-0.5">
-                    Joining Date: <strong>{formatDate(r.joiningDate)}</strong>
-                  </p>
-                </div>
-              ))
-            )}
-          </div>
-          <Link to="/hr/joining-reminders" className="mt-3 text-xs font-semibold text-amber-700 hover:underline inline-flex items-center gap-1">
-            Verify joining status <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* 5. Pending Onboarding Forms */}
-        <div className="card p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
-              <ClipboardList className="w-4 h-4 text-indigo-600" /> Pending Onboarding Forms
-            </h3>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
-              {pendingActions.pendingOnboardingForms.length}
-            </span>
-          </div>
-          <div className="space-y-2.5 flex-1">
-            {pendingActions.pendingOnboardingForms.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">All sent onboarding forms are submitted.</p>
-            ) : (
-              pendingActions.pendingOnboardingForms.map((ob) => (
-                <div key={ob._id} className="p-2.5 rounded-lg border border-slate-100 bg-slate-50/50">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-navy-900">{ob.personalInfo?.fullName || ob.candidateId}</span>
-                    <span className="text-xs font-bold text-blue-600">{ob.progressPercentage}%</span>
-                  </div>
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full mt-1.5 overflow-hidden">
-                    <div className="h-full bg-blue-600" style={{ width: `${ob.progressPercentage}%` }} />
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-          <Link to="/hr/onboarding" className="mt-3 text-xs font-semibold text-blue-600 hover:underline inline-flex items-center gap-1">
-            Track onboarding <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {/* 6. Documents Awaiting Verification */}
-        <div className="card p-5 flex flex-col">
-          <div className="flex items-center justify-between mb-3">
-            <h3 className="text-sm font-bold text-navy-900 flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-emerald-600" /> Documents Awaiting Verification
-            </h3>
-            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700">
-              {pendingActions.documentsAwaitingVerification.length}
-            </span>
-          </div>
-          <div className="space-y-2.5 flex-1">
-            {pendingActions.documentsAwaitingVerification.length === 0 ? (
-              <p className="text-xs text-slate-400 py-4 text-center">No pending document verifications.</p>
-            ) : (
-              pendingActions.documentsAwaitingVerification.map((ob) => (
-                <div key={ob._id} className="p-2.5 rounded-lg border border-emerald-200/70 bg-emerald-50/30">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-navy-900">{ob.fullName || ob.candidateId}</span>
-                    <span className="text-[11px] font-bold text-emerald-700">{ob.pendingDocCount} pending doc(s)</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">Submitted {formatDate(ob.submittedAt)}</p>
-                </div>
-              ))
-            )}
-          </div>
-          <Link to="/hr/onboarding" className="mt-3 text-xs font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1">
-            Verify & generate Employee ID <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-      </div>
-
-      {/* 7 Analytics Charts Grid */}
+      {/* Dedicated Workspace Dashboard Cards: TA Dashboard & Onboarding Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Chart 1: Monthly Recruitment */}
+        {/* TA Dashboard Hub Card */}
+        <div
+          onClick={() => navigate('/hr/ta-dashboard')}
+          className="card p-6 cursor-pointer hover:border-blue-300 hover:shadow-md transition-all group flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-navy-800 to-blue-700 text-white shadow-sm">
+                  <Target className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-navy-900 group-hover:text-blue-700 transition-colors">
+                    TA Dashboard (Talent Acquisition)
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    9 Pipeline KPIs, Screening, Interviews, Offers & 7 Recruitment Graphs
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full shrink-0">
+                Open <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </div>
+
+            <div className="grid grid-cols-3 sm:grid-cols-5 gap-2.5 text-center">
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p className="text-lg font-bold text-navy-900">{stats.newApplications}</p>
+                <p className="text-[10px] font-semibold uppercase text-slate-500">New Apps</p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p className="text-lg font-bold text-teal-700">{stats.screening}</p>
+                <p className="text-[10px] font-semibold uppercase text-slate-500">Screening</p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p className="text-lg font-bold text-violet-700">{stats.interviewsScheduled}</p>
+                <p className="text-[10px] font-semibold uppercase text-slate-500">Interviews</p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p className="text-lg font-bold text-emerald-700">{stats.selectedCandidates}</p>
+                <p className="text-[10px] font-semibold uppercase text-slate-500">Selected</p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                <p className="text-lg font-bold text-blue-700">{stats.offersSent}</p>
+                <p className="text-[10px] font-semibold uppercase text-slate-500">Offers Sent</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span className="inline-flex items-center gap-1.5">
+              <SearchCheck className="w-3.5 h-3.5 text-blue-600" />
+              <strong>{pendingActions.awaitingScreening.length}</strong> awaiting screening &bull;{' '}
+              <strong>{pendingActions.upcomingInterviews.length}</strong> upcoming interviews &bull;{' '}
+              <strong>{pendingActions.offersAwaitingApproval.length}</strong> offers pending approval
+            </span>
+          </div>
+        </div>
+
+        {/* Onboarding Dashboard Hub Card */}
+        <div
+          onClick={() => navigate('/hr/onboarding-dashboard')}
+          className="card p-6 cursor-pointer hover:border-teal-400 hover:shadow-md transition-all group flex flex-col justify-between"
+        >
+          <div>
+            <div className="flex items-start justify-between gap-3 mb-4">
+              <div className="flex items-center gap-3">
+                <div className="p-3 rounded-xl bg-gradient-to-br from-teal-600 to-emerald-700 text-white shadow-sm">
+                  <ClipboardCheck className="w-6 h-6" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-navy-900 group-hover:text-teal-700 transition-colors">
+                    Onboarding Dashboard
+                  </h2>
+                  <p className="text-xs text-slate-500">
+                    Joining Verification, Onboarding Forms, Doc Audits & Employee Conversions
+                  </p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 text-xs font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full shrink-0">
+                Open <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+              <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-100">
+                <p className="text-lg font-bold text-amber-800">{stats.joiningPending}</p>
+                <p className="text-[10px] font-semibold uppercase text-amber-700">Joining Pending</p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-100">
+                <p className="text-lg font-bold text-emerald-800">{stats.employeesJoined}</p>
+                <p className="text-[10px] font-semibold uppercase text-emerald-700">Joined</p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-indigo-50/70 border border-indigo-100">
+                <p className="text-lg font-bold text-indigo-800">{stats.onboardingPending}</p>
+                <p className="text-[10px] font-semibold uppercase text-indigo-700">OB Pending</p>
+              </div>
+              <div className="p-2.5 rounded-xl bg-teal-50/70 border border-teal-100">
+                <p className="text-lg font-bold text-teal-800">{pendingActions.documentsAwaitingVerification.length}</p>
+                <p className="text-[10px] font-semibold uppercase text-teal-700">Docs Verify</p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+            <span className="inline-flex items-center gap-1.5">
+              <BellRing className="w-3.5 h-3.5 text-amber-600" />
+              <strong>{pendingActions.joiningReminders.length}</strong> 2-day reminders &bull;{' '}
+              <strong>{pendingActions.pendingOnboardingForms.length}</strong> forms in progress &bull;{' '}
+              <strong>{pendingActions.documentsAwaitingVerification.length}</strong> ready for verification
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Executive Summary Charts */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="card p-5">
-          <h3 className="text-sm font-bold text-navy-900 mb-4">Monthly Recruitment Activity</h3>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-navy-900">Monthly Recruitment Overview</h3>
+            <Link to="/hr/ta-dashboard" className="text-xs font-semibold text-blue-600 hover:underline">
+              Full TA Analytics →
+            </Link>
+          </div>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.monthlyRecruitment}>
@@ -310,74 +220,13 @@ export default function HRDashboardPage() {
           </div>
         </div>
 
-        {/* Chart 2: Recruitment Source Distribution */}
         <div className="card p-5">
-          <h3 className="text-sm font-bold text-navy-900 mb-4">Recruitment Source Distribution</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={charts.sourceDistribution}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={55}
-                  outerRadius={88}
-                  paddingAngle={4}
-                  label={({ name, percent }) => `${name} (${Math.round(percent * 100)}%)`}
-                >
-                  {charts.sourceDistribution.map((entry, idx) => (
-                    <Cell key={entry.name} fill={PIE_COLORS[idx % PIE_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip />
-              </PieChart>
-            </ResponsiveContainer>
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-bold text-navy-900">Department-wise Hiring Summary</h3>
+            <Link to="/hr/reports" className="text-xs font-semibold text-blue-600 hover:underline">
+              Export Reports →
+            </Link>
           </div>
-        </div>
-
-        {/* Chart 3: Agency-wise Recruitment */}
-        <div className="card p-5">
-          <h3 className="text-sm font-bold text-navy-900 mb-4">Agency-wise Recruitment Performance</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={charts.agencyWiseRecruitment}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="agency" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="submitted" name="Submitted" fill="#1D4ED8" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="selected" name="Selected" fill="#00B4BD" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="joined" name="Joined" fill="#10B981" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Chart 4: Employee Referral Performance */}
-        <div className="card p-5">
-          <h3 className="text-sm font-bold text-navy-900 mb-4">Employee Referral Performance</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={charts.referralPerformance}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="employee" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend wrapperStyle={{ fontSize: 12 }} />
-                <Bar dataKey="referrals" name="Referrals" fill="#0F2942" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="selected" name="Selected" fill="#0EA5E9" radius={[4, 4, 0, 0]} />
-                <Bar dataKey="joined" name="Joined" fill="#10B981" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Chart 5: Department-wise Hiring */}
-        <div className="card p-5">
-          <h3 className="text-sm font-bold text-navy-900 mb-4">Department-wise Hiring</h3>
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={charts.departmentHiring} layout="vertical" margin={{ left: 20 }}>
@@ -392,44 +241,6 @@ export default function HRDashboardPage() {
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
-
-        {/* Chart 6: Selection Conversion Rate */}
-        <div className="card p-5">
-          <h3 className="text-sm font-bold text-navy-900 mb-4">Selection Conversion Funnel (%)</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={charts.selectionConversion}>
-                <defs>
-                  <linearGradient id="convGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#00B4BD" stopOpacity={0.45} />
-                    <stop offset="95%" stopColor="#00B4BD" stopOpacity={0.05} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="step" tick={{ fontSize: 11 }} />
-                <YAxis domain={[0, 100]} unit="%" tick={{ fontSize: 11 }} />
-                <Tooltip formatter={(val, name) => (name === 'rate' ? `${val}%` : val)} />
-                <Area type="monotone" dataKey="rate" name="Conversion Rate" stroke="#0891B2" strokeWidth={2.5} fill="url(#convGrad)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      </div>
-
-      {/* Chart 7: Full 14-Stage Candidate Pipeline Analytics */}
-      <div className="card p-5">
-        <h3 className="text-sm font-bold text-navy-900 mb-4">Candidate Pipeline Analytics (All 14 Stages)</h3>
-        <div className="h-72">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={charts.pipelineAnalytics} margin={{ bottom: 40 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="shortLabel" angle={-30} textAnchor="end" interval={0} tick={{ fontSize: 10 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="count" name="Candidates" fill="#0F2942" radius={[5, 5, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
         </div>
       </div>
     </div>

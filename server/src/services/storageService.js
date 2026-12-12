@@ -34,6 +34,7 @@ const ALLOWED_DOC_MIMES = [
 ];
 
 const ALLOWED_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
+const ALLOWED_PDF_MIMES = ['application/pdf'];
 
 function makeDiskStorage(subFolder) {
   const dest = path.join(UPLOADS_ROOT, subFolder);
@@ -78,6 +79,15 @@ export const uploadBrandingLogo = multer({
   fileFilter: makeFileFilter(ALLOWED_IMAGE_MIMES, 'company logo (PNG/JPG/WEBP max 3MB)'),
 });
 
+export const uploadAgencyTerms = multer({
+  storage: makeDiskStorage('agencies'),
+  limits: { fileSize: 10 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    if (ALLOWED_PDF_MIMES.includes(file.mimetype)) return cb(null, true);
+    return cb(new AppError('Invalid file type for Terms & Conditions. Please upload a PDF file (max 10MB).', 400));
+  },
+});
+
 export async function finalizeUploadedFile(file, subFolder) {
   if (!file) return null;
   if (env.STORAGE_PROVIDER === 'cloudinary' && env.CLOUDINARY_CLOUD_NAME && env.CLOUDINARY_API_KEY) {
@@ -101,6 +111,7 @@ export async function finalizeUploadedFile(file, subFolder) {
   }
   return {
     url: `/uploads/${subFolder}/${file.filename}`,
+    filePath: file.path,
     originalName: file.originalname,
     mimeType: file.mimetype,
     size: file.size,

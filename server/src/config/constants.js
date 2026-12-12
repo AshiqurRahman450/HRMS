@@ -86,6 +86,8 @@ export const ONBOARDING_STATUSES = [
 ];
 
 export const DEFAULT_DEPARTMENTS = [
+  'Engineering/ Operations',
+  'CRM/ Customer Succession',
   'Field Operations & Installation',
   'Service & Maintenance',
   'Engineering & Design',

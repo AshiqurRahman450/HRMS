@@ -15,6 +15,8 @@ import NotificationsPage from './pages/common/NotificationsPage';
 
 // HR Portal Pages
 import HRDashboardPage from './pages/hr/HRDashboardPage';
+import TADashboardPage from './pages/hr/TADashboardPage';
+import OnboardingDashboardPage from './pages/hr/OnboardingDashboardPage';
 import CandidatesPage from './pages/hr/CandidatesPage';
 import PipelineKanbanPage from './pages/hr/PipelineKanbanPage';
 import CandidateProfilePage from './pages/hr/CandidateProfilePage';
@@ -72,6 +74,8 @@ export default function App() {
             >
               <Route index element={<Navigate to="dashboard" replace />} />
               <Route path="dashboard" element={<HRDashboardPage />} />
+              <Route path="ta-dashboard" element={<TADashboardPage />} />
+              <Route path="onboarding-dashboard" element={<OnboardingDashboardPage />} />
               <Route path="pipeline" element={<PipelineKanbanPage />} />
               <Route path="candidates" element={<CandidatesPage />} />
               <Route path="candidates/:id" element={<CandidateProfilePage />} />

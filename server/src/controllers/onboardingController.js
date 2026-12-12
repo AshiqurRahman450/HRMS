@@ -20,6 +20,13 @@ import {
 } from '../services/notificationService.js';
 import { logAudit } from '../services/auditService.js';
 
+function parseOptionalDate(val, fallback = null) {
+  if (val === undefined) return fallback;
+  if (val === null || val === '') return null;
+  const parsed = new Date(val);
+  return Number.isNaN(parsed.getTime()) ? fallback : parsed;
+}
+
 function computeOnboardingProgress(onboarding) {
   const p = onboarding.personalInfo || {};
   const b = onboarding.bankDetails || {};
@@ -122,6 +129,9 @@ export const initiateOnboarding = asyncHandler(async (req, res) => {
         fullName: candidate.name,
         mobile: candidate.mobile,
         email: candidate.email,
+        education1: candidate.qualification || '',
+        lastWorkingCompany: candidate.currentCompany || '',
+        prevTotalExp: candidate.experience ? String(candidate.experience) : '',
       },
       employmentInfo: {
         designation: latestOffer?.designation || candidate.applyingPosition,
@@ -232,10 +242,19 @@ export const savePublicOnboarding = asyncHandler(async (req, res) => {
   }
 
   if (personalInfo) {
+    const existingPersonal = onboarding.personalInfo.toObject();
     onboarding.personalInfo = {
-      ...onboarding.personalInfo.toObject(),
+      ...existingPersonal,
       ...personalInfo,
-      dob: personalInfo.dob ? new Date(personalInfo.dob) : onboarding.personalInfo.dob,
+      panNumber:
+        personalInfo.panNumber !== undefined
+          ? String(personalInfo.panNumber || '').trim().toUpperCase()
+          : existingPersonal.panNumber,
+      dob: parseOptionalDate(personalInfo.dob, existingPersonal.dob),
+      spouseDob: parseOptionalDate(personalInfo.spouseDob, existingPersonal.spouseDob),
+      dateOfAnniversary: parseOptionalDate(personalInfo.dateOfAnniversary, existingPersonal.dateOfAnniversary),
+      kid1Dob: parseOptionalDate(personalInfo.kid1Dob, existingPersonal.kid1Dob),
+      kid2Dob: parseOptionalDate(personalInfo.kid2Dob, existingPersonal.kid2Dob),
     };
   }
   if (bankDetails) {
@@ -425,25 +444,49 @@ export const approveOnboardingAndConvert = asyncHandler(async (req, res) => {
   const empName = onboarding.personalInfo?.fullName || candidate.name;
 
   // Create Employee record linked to original Candidate & retaining historical Candidate ID
+  const pInfo = onboarding.personalInfo || {};
   const employee = await Employee.create({
     employeeId: newEmployeeId,
     candidateIdRef: candidate.candidateId,
     candidateRef: candidate._id,
     fullName: empName,
     email: empEmail,
-    mobile: onboarding.personalInfo?.mobile || candidate.mobile,
-    dob: onboarding.personalInfo?.dob || null,
-    gender: onboarding.personalInfo?.gender || '',
-    permanentAddress: onboarding.personalInfo?.permanentAddress || '',
-    currentAddress: onboarding.personalInfo?.currentAddress || '',
-    emergencyContactName: onboarding.personalInfo?.emergencyContactName || '',
-    emergencyContactPhone: onboarding.personalInfo?.emergencyContactPhone || '',
+    mobile: pInfo.mobile || candidate.mobile,
+    mobile2: pInfo.mobile2 || '',
+    dob: pInfo.dob || null,
+    gender: pInfo.gender || '',
+    bloodGroup: pInfo.bloodGroup || '',
+    maritalStatus: pInfo.maritalStatus || '',
+    panNumber: (pInfo.panNumber || '').toUpperCase(),
+    aadharNumber: pInfo.aadharNumber || '',
+    uanNumber: pInfo.uanNumber || '',
+    education1: pInfo.education1 || candidate.qualification || '',
+    education2: pInfo.education2 || '',
+    lastWorkingCompany: pInfo.lastWorkingCompany || candidate.currentCompany || '',
+    prevTotalExp: pInfo.prevTotalExp || (candidate.experience ? String(candidate.experience) : ''),
+    permanentAddress: pInfo.permanentAddress || '',
+    currentAddress: pInfo.currentAddress || '',
+    presentAddressDetails: { address1: pInfo.currentAddress || '' },
+    permanentAddressDetails: { address1: pInfo.permanentAddress || '' },
+    emergencyContactName: pInfo.emergencyContactName || '',
+    emergencyContactPhone: pInfo.emergencyContactPhone || '',
+    emergencyContactRelationship: pInfo.emergencyContactRelationship || '',
+    spouseName: pInfo.spouseName || '',
+    spouseDob: pInfo.spouseDob || null,
+    dateOfAnniversary: pInfo.dateOfAnniversary || null,
+    kid1Name: pInfo.kid1Name || '',
+    kid1Dob: pInfo.kid1Dob || null,
+    kid2Name: pInfo.kid2Name || '',
+    kid2Dob: pInfo.kid2Dob || null,
     designation: onboarding.employmentInfo?.designation || candidate.applyingPosition,
     department: onboarding.employmentInfo?.department || candidate.department,
     reportingManager: onboarding.employmentInfo?.reportingManager || '',
+    approvedByName: req.user.name || '',
     dateOfJoining: onboarding.employmentInfo?.dateOfJoining || candidate.actualJoinedAt || new Date(),
     employmentType: onboarding.employmentInfo?.employmentType || 'Permanent',
     workLocation: onboarding.employmentInfo?.workLocation || 'Chennai',
+    jdId: candidate.jobId || '',
+    referralSource: candidate.referredByName || candidate.agencyName || candidate.source || '',
     salaryDetails: onboarding.employmentInfo?.salaryDetails || {},
     bankDetails: onboarding.bankDetails || {},
     documents: onboarding.documents

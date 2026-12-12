@@ -93,6 +93,7 @@ app.use(express.urlencoded({ extended: true, limit: '5mb' }));
 app.use('/uploads/branding', express.static(`${UPLOADS_ROOT}/branding`));
 app.use('/uploads/resumes', express.static(`${UPLOADS_ROOT}/resumes`));
 app.use('/uploads/onboarding', express.static(`${UPLOADS_ROOT}/onboarding`));
+app.use('/uploads/agencies', express.static(`${UPLOADS_ROOT}/agencies`));
 
 app.get('/', (req, res) => {
   res.send('Hello, backend is running HRMS Server!');

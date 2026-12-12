@@ -20,6 +20,7 @@ const candidateSchema = new mongoose.Schema(
     currentCompany: { type: String, trim: true, default: '' },
     currentSalary: { type: Number, default: 0 },
     expectedSalary: { type: Number, default: 0 },
+    jobId: { type: String, trim: true, default: '', index: true },
     applyingPosition: { type: String, required: true, trim: true, index: true },
     department: { type: String, required: true, trim: true, index: true },
     resume: {
