@@ -35,6 +35,22 @@ const ALLOWED_DOC_MIMES = [
 
 const ALLOWED_IMAGE_MIMES = ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'];
 const ALLOWED_PDF_MIMES = ['application/pdf'];
+const ALLOWED_AUDIO_MIMES = [
+  'audio/webm',
+  'video/webm',
+  'audio/ogg',
+  'audio/mpeg',
+  'audio/mp3',
+  'audio/wav',
+  'audio/x-wav',
+  'audio/wave',
+  'audio/mp4',
+  'audio/m4a',
+  'audio/x-m4a',
+  'audio/aac',
+  'audio/flac',
+];
+const ALLOWED_AUDIO_EXTS = ['.webm', '.ogg', '.mp3', '.wav', '.m4a', '.mp4', '.aac', '.flac', '.opus'];
 
 function makeDiskStorage(subFolder) {
   const dest = path.join(UPLOADS_ROOT, subFolder);
@@ -79,12 +95,36 @@ export const uploadBrandingLogo = multer({
   fileFilter: makeFileFilter(ALLOWED_IMAGE_MIMES, 'company logo (PNG/JPG/WEBP max 3MB)'),
 });
 
+export const uploadMagazineCover = multer({
+  storage: makeDiskStorage('magazine'),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: makeFileFilter(ALLOWED_IMAGE_MIMES, 'magazine cover image (PNG/JPG/WEBP max 5MB)'),
+});
+
 export const uploadAgencyTerms = multer({
   storage: makeDiskStorage('agencies'),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     if (ALLOWED_PDF_MIMES.includes(file.mimetype)) return cb(null, true);
     return cb(new AppError('Invalid file type for Terms & Conditions. Please upload a PDF file (max 10MB).', 400));
+  },
+});
+
+export const uploadIdeaVoice = multer({
+  storage: makeDiskStorage('ideas'),
+  limits: { fileSize: 15 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const baseMime = String(file.mimetype || '').split(';')[0].trim().toLowerCase();
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    if (baseMime.startsWith('audio/') || ALLOWED_AUDIO_MIMES.includes(baseMime) || ALLOWED_AUDIO_EXTS.includes(ext)) {
+      return cb(null, true);
+    }
+    return cb(
+      new AppError(
+        'Invalid voice note format. Please record audio or upload an MP3, WAV, M4A, OGG, or WEBM file (max 15MB).',
+        400
+      )
+    );
   },
 });
 

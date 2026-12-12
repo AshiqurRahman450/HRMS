@@ -1,6 +1,7 @@
 import Candidate from '../models/Candidate.js';
 import Employee from '../models/Employee.js';
 import Agency from '../models/Agency.js';
+import MagazineIssue from '../models/MagazineIssue.js';
 import Interview from '../models/Interview.js';
 import OfferLetter from '../models/OfferLetter.js';
 import Onboarding from '../models/Onboarding.js';
@@ -341,7 +342,12 @@ export const getEmployeeDashboard = asyncHandler(async (req, res) => {
       .reduce((acc, r) => acc + (r.rewardAmount || 0), 0),
   };
 
-  const settings = await getCompanySettings();
+  const [settings, latestMagazine] = await Promise.all([
+    getCompanySettings(),
+    MagazineIssue.findOne({ status: 'Published' })
+      .sort({ publishedAt: -1, createdAt: -1 })
+      .select('issueCode issueNumber editionLabel headline subheadline coverTag theme coverImageUrl publishedAt readingTimeMinutes'),
+  ]);
 
   res.json({
     success: true,
@@ -349,6 +355,7 @@ export const getEmployeeDashboard = asyncHandler(async (req, res) => {
       stats,
       referrals,
       referralPolicy: settings.referralPolicy,
+      latestMagazine,
     },
   });
 });

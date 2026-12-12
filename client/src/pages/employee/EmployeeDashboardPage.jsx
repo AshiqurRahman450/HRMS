@@ -8,6 +8,10 @@ import {
   UserCheck,
   UserPlus,
   Gift,
+  Lightbulb,
+  Mic,
+  BookOpen,
+  ArrowRight,
 } from 'lucide-react';
 import api from '../../services/api';
 import {
@@ -39,7 +43,7 @@ export default function EmployeeDashboardPage() {
   if (loading) return <LoadingSpinner label="Loading your employee dashboard..." />;
   if (!data) return null;
 
-  const { stats, referrals, referralPolicy } = data;
+  const { stats, referrals, referralPolicy, latestMagazine } = data;
 
   return (
     <div className="space-y-6">
@@ -47,9 +51,14 @@ export default function EmployeeDashboardPage() {
         title={`Welcome, ${user?.name}`}
         subtitle={`${user?.employeeRef?.employeeId || 'Employee'} • ${user?.designation || ''} (${user?.department || ''})`}
         actions={
-          <Link to="/employee/refer" className="btn-primary">
-            <UserPlus className="w-4 h-4" /> Add Referral
-          </Link>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <Link to="/employee/ideas" className="btn-secondary border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900">
+              <Lightbulb className="w-4 h-4 text-amber-600" /> Share an Idea
+            </Link>
+            <Link to="/employee/refer" className="btn-primary">
+              <UserPlus className="w-4 h-4" /> Add Referral
+            </Link>
+          </div>
         }
       />
 
@@ -61,6 +70,57 @@ export default function EmployeeDashboardPage() {
         <StatCard label="Selected" value={stats.selected} icon={Award} accent="teal" />
         <StatCard label="Joined" value={stats.joined} icon={UserCheck} accent="emerald" />
         <StatCard label="Rewards Earned" value={formatINR(stats.rewardsEarned)} icon={Gift} accent="amber" />
+      </div>
+
+      {/* Latest Management Magazine Spotlight */}
+      {latestMagazine && (
+        <div className="card p-5 bg-gradient-to-r from-[#0B1F36] via-[#0F2942] to-[#0E4A5C] text-white border-0 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5 min-w-0">
+            <div className="p-2.5 rounded-xl bg-tealbrand-500/20 border border-tealbrand-400/30 text-tealbrand-300 shrink-0">
+              <BookOpen className="w-6 h-6" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2 mb-1">
+                <span className="text-[10px] font-extrabold uppercase tracking-widest px-2 py-0.5 rounded-full bg-tealbrand-500/25 text-tealbrand-300">
+                  ALPHA PULSE MAGAZINE • ISSUE #{String(latestMagazine.issueNumber).padStart(2, '0')}
+                </span>
+                <span className="text-[11px] text-slate-300">{latestMagazine.editionLabel}</span>
+              </div>
+              <h3 className="text-base sm:text-lg font-extrabold text-white truncate">
+                {latestMagazine.headline}
+              </h3>
+              {latestMagazine.subheadline && (
+                <p className="text-xs text-slate-300 mt-0.5 line-clamp-1">{latestMagazine.subheadline}</p>
+              )}
+            </div>
+          </div>
+          <Link
+            to="/employee/magazine"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-tealbrand-500 hover:bg-tealbrand-400 text-navy-950 font-bold text-xs shrink-0 transition-colors"
+          >
+            Read Magazine <ArrowRight className="w-4 h-4" />
+          </Link>
+        </div>
+      )}
+
+      {/* Innovative & Crazy Ideas Quick Access Banner */}
+      <div className="card p-5 bg-gradient-to-r from-indigo-50 via-teal-50/70 to-amber-50/70 border-teal-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-start gap-3">
+          <div className="p-2.5 rounded-xl bg-navy-800 text-tealbrand-400 shrink-0">
+            <Lightbulb className="w-6 h-6" />
+          </div>
+          <div>
+            <h3 className="text-base font-bold text-navy-900">
+              Have an Innovative or Crazy Idea? Share via Note or Voice!
+            </h3>
+            <p className="text-xs text-slate-600 mt-1">
+              Drop a quick text note or record a voice memo directly to HR. HR responds to every idea and easily shares standout ideas with Management!
+            </p>
+          </div>
+        </div>
+        <Link to="/employee/ideas" className="btn-primary shrink-0">
+          <Mic className="w-4 h-4" /> Share Idea Now
+        </Link>
       </div>
 
       {/* Referral Incentive Banner */}

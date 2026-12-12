@@ -113,6 +113,17 @@ export function StatusBadge({ status }) {
     Declined: 'bg-rose-50 text-rose-700 border-rose-200',
     'Not Joining': 'bg-rose-50 text-rose-700 border-rose-200',
     Inactive: 'bg-slate-100 text-slate-600 border-slate-200',
+    'Under HR Review': 'bg-sky-50 text-sky-700 border-sky-200',
+    'HR Responded': 'bg-blue-50 text-blue-700 border-blue-200',
+    'Shared with Management': 'bg-violet-50 text-violet-700 border-violet-200',
+    'Approved / Implemented': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    'Not Selected': 'bg-slate-100 text-slate-600 border-slate-200',
+    'Pending Management Review': 'bg-amber-50 text-amber-800 border-amber-200',
+    'Shortlisted by Management': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    'Approved for Implementation': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    Deferred: 'bg-slate-100 text-slate-600 border-slate-200',
+    Published: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    Draft: 'bg-amber-50 text-amber-800 border-amber-200',
   };
   const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
   return (

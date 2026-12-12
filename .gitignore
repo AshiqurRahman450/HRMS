@@ -10,6 +10,8 @@ server/uploads/resumes/*
 server/uploads/offers/*
 server/uploads/onboarding/*
 server/uploads/agencies/*
+server/uploads/ideas/*
+server/uploads/magazine/*
 !server/uploads/**/.gitkeep
 *.log
 .DS_Store

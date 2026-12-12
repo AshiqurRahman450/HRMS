@@ -25,6 +25,8 @@ import OffersPage from './pages/hr/OffersPage';
 import JoiningRemindersPage from './pages/hr/JoiningRemindersPage';
 import OnboardingPage from './pages/hr/OnboardingPage';
 import EmployeesPage from './pages/hr/EmployeesPage';
+import HREmployeeIdeasPage from './pages/hr/EmployeeIdeasPage';
+import HRMagazinePage from './pages/hr/HRMagazinePage';
 import AgenciesPage from './pages/hr/AgenciesPage';
 import ReferralsPage from './pages/hr/ReferralsPage';
 import ReportsPage from './pages/hr/ReportsPage';
@@ -35,6 +37,8 @@ import SettingsPage from './pages/hr/SettingsPage';
 import EmployeeDashboardPage from './pages/employee/EmployeeDashboardPage';
 import EmployeeReferPage from './pages/employee/EmployeeReferPage';
 import EmployeeReferralsPage from './pages/employee/EmployeeReferralsPage';
+import EmployeeIdeasPage from './pages/employee/EmployeeIdeasPage';
+import EmployeeMagazinePage from './pages/employee/EmployeeMagazinePage';
 import EmployeeProfilePage from './pages/employee/EmployeeProfilePage';
 
 // Agency Portal Pages
@@ -84,6 +88,8 @@ export default function App() {
               <Route path="joining-reminders" element={<JoiningRemindersPage />} />
               <Route path="onboarding" element={<OnboardingPage />} />
               <Route path="employees" element={<EmployeesPage />} />
+              <Route path="ideas" element={<HREmployeeIdeasPage />} />
+              <Route path="magazine" element={<HRMagazinePage />} />
               <Route path="agencies" element={<AgenciesPage />} />
               <Route path="referrals" element={<ReferralsPage />} />
               <Route path="reports" element={<ReportsPage />} />
@@ -105,6 +111,8 @@ export default function App() {
               <Route path="dashboard" element={<EmployeeDashboardPage />} />
               <Route path="refer" element={<EmployeeReferPage />} />
               <Route path="referrals" element={<EmployeeReferralsPage />} />
+              <Route path="ideas" element={<EmployeeIdeasPage />} />
+              <Route path="magazine" element={<EmployeeMagazinePage />} />
               <Route path="profile" element={<EmployeeProfilePage />} />
               <Route path="notifications" element={<NotificationsPage />} />
             </Route>

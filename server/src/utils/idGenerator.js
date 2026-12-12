@@ -28,3 +28,17 @@ export async function generateAgencyCode() {
   const seq = await getNextSequence('AGENCY');
   return `AE-AG-${String(seq).padStart(4, '0')}`;
 }
+
+export async function generateIdeaCode(year = new Date().getFullYear()) {
+  const seq = await getNextSequence(`IDEA_${year}`);
+  return `AE-IDEA-${year}-${String(seq).padStart(4, '0')}`;
+}
+
+export async function generateMagazineIssueNumber(year = new Date().getFullYear()) {
+  const issueNumber = await getNextSequence('MAGAZINE_ISSUE_GLOBAL');
+  const yearSeq = await getNextSequence(`MAGAZINE_${year}`);
+  return {
+    issueNumber,
+    issueCode: `AE-MAG-${year}-${String(yearSeq).padStart(4, '0')}`,
+  };
+}

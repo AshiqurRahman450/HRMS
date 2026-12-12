@@ -53,6 +53,29 @@ export async function notifyAllHR({
   return Notification.insertMany(docs);
 }
 
+export async function notifyAllEmployees({
+  title,
+  message,
+  type = 'general',
+  relatedEntityType = '',
+  relatedEntityId = '',
+  actionUrl = '/employee/dashboard',
+}) {
+  const empUsers = await User.find({ role: ROLES.EMPLOYEE, isActive: true }).select('_id');
+  if (!empUsers.length) return [];
+  const docs = empUsers.map((u) => ({
+    recipientUserRef: u._id,
+    recipientRole: ROLES.EMPLOYEE,
+    title,
+    message,
+    type,
+    relatedEntityType,
+    relatedEntityId: String(relatedEntityId || ''),
+    actionUrl,
+  }));
+  return Notification.insertMany(docs);
+}
+
 export async function notifyAgencyForCandidate({
   candidate,
   title,

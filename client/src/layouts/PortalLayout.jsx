@@ -26,6 +26,8 @@ import {
   KeyRound,
   Target,
   ClipboardList,
+  Lightbulb,
+  BookOpen,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
@@ -58,6 +60,8 @@ const NAV_BY_ROLE = {
       group: 'Organization',
       items: [
         { label: 'Employees', to: '/hr/employees', icon: UserCheck },
+        { label: 'Employee Ideas', to: '/hr/ideas', icon: Lightbulb },
+        { label: 'Company Magazine', to: '/hr/magazine', icon: BookOpen },
         { label: 'Recruitment Agencies', to: '/hr/agencies', icon: Building2 },
         { label: 'Employee Referrals', to: '/hr/referrals', icon: Share2 },
       ],
@@ -78,6 +82,8 @@ const NAV_BY_ROLE = {
         { label: 'My Dashboard', to: '/employee/dashboard', icon: LayoutDashboard },
         { label: 'Refer a Candidate', to: '/employee/refer', icon: UserPlus },
         { label: 'My Referrals', to: '/employee/referrals', icon: Share2 },
+        { label: 'Ideas & Innovation', to: '/employee/ideas', icon: Lightbulb },
+        { label: 'Company Magazine', to: '/employee/magazine', icon: BookOpen },
         { label: 'My Profile', to: '/employee/profile', icon: UserCircle },
         { label: 'Notifications', to: '/employee/notifications', icon: Bell },
       ],

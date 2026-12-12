@@ -11,6 +11,8 @@ import referralRoutes from './referralRoutes.js';
 import dashboardRoutes from './dashboardRoutes.js';
 import notificationRoutes from './notificationRoutes.js';
 import settingsRoutes from './settingsRoutes.js';
+import ideaRoutes from './ideaRoutes.js';
+import magazineRoutes from './magazineRoutes.js';
 
 const router = Router();
 
@@ -34,5 +36,7 @@ router.use('/referrals', referralRoutes);
 router.use('/dashboards', dashboardRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/settings', settingsRoutes);
+router.use('/ideas', ideaRoutes);
+router.use('/magazines', magazineRoutes);
 
 export default router;
