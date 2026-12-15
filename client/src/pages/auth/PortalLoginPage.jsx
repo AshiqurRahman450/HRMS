@@ -34,8 +34,7 @@ const PORTAL_CONFIG = {
     icon: Building2,
     badge: 'Agency Partner Portal',
     accentBg: 'from-navy-950 via-cyan-900 to-navy-900',
-    demoEmail: 'agency@abcrecruitment.in',
-    demoPass: 'AlphaAgency@2026',
+    emailPlaceholder: 'Enter your agency portal email',
     home: '/agency/dashboard',
   },
 };
@@ -85,9 +84,15 @@ export default function PortalLoginPage({ portal = 'hr' }) {
       <div className={`hidden lg:flex flex-col justify-between p-12 bg-gradient-to-br ${cfg.accentBg} text-white relative overflow-hidden`}>
         <div className="absolute -right-24 -bottom-24 w-96 h-96 rounded-full bg-tealbrand-500/10 blur-3xl pointer-events-none" />
         <div className="relative z-10">
-          <Link to="/login" className="inline-block">
-            <BrandLogo variant="light" className="h-11" />
-          </Link>
+          {portal === 'agency' ? (
+            <div className="inline-block">
+              <BrandLogo variant="light" className="h-11" />
+            </div>
+          ) : (
+            <Link to="/login" className="inline-block">
+              <BrandLogo variant="light" className="h-11" />
+            </Link>
+          )}
           <div className="mt-14 max-w-md">
             <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-tealbrand-400 mb-5">
               <Icon className="w-3.5 h-3.5" /> {cfg.badge}
@@ -113,12 +118,14 @@ export default function PortalLoginPage({ portal = 'hr' }) {
             <BrandLogo variant="dark" className="h-9" />
           </div>
 
-          <Link
-            to="/login"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-navy-800 mb-6"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" /> Switch Portal
-          </Link>
+          {portal !== 'agency' && (
+            <Link
+              to="/login"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-navy-800 mb-6"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" /> Switch Portal
+            </Link>
+          )}
 
           <div className="bg-white rounded-2xl border border-slate-200 shadow-card p-8">
             <div className="flex items-center gap-3 mb-2">
@@ -138,7 +145,7 @@ export default function PortalLoginPage({ portal = 'hr' }) {
                   <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="email"
-                    placeholder={cfg.demoEmail}
+                    placeholder={cfg.emailPlaceholder || cfg.demoEmail}
                     {...register('email', { required: 'Email address is required' })}
                     className="input-field pl-10"
                   />
@@ -177,44 +184,48 @@ export default function PortalLoginPage({ portal = 'hr' }) {
               </button>
             </form>
 
-            {/* Quick Credential Helper for Initial Access */}
-            <div className="mt-6 pt-5 border-t border-slate-100">
-              <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
-                <div className="text-xs text-slate-600">
-                  <p className="font-semibold text-navy-800 flex items-center gap-1">
-                    <KeyRound className="w-3.5 h-3.5 text-blue-600" /> Default Seed Account
-                  </p>
-                  <p className="font-mono text-[11px] mt-0.5 text-slate-500">{cfg.demoEmail}</p>
+            {/* Quick Credential Helper for Initial Access (Hidden on Recruitment Agency Login) */}
+            {portal !== 'agency' && cfg.demoEmail && (
+              <div className="mt-6 pt-5 border-t border-slate-100">
+                <div className="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200/80 rounded-xl p-3">
+                  <div className="text-xs text-slate-600">
+                    <p className="font-semibold text-navy-800 flex items-center gap-1">
+                      <KeyRound className="w-3.5 h-3.5 text-blue-600" /> Default Seed Account
+                    </p>
+                    <p className="font-mono text-[11px] mt-0.5 text-slate-500">{cfg.demoEmail}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={fillDemo}
+                    className="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors shrink-0"
+                  >
+                    Auto-fill
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={fillDemo}
-                  className="text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors shrink-0"
-                >
-                  Auto-fill
-                </button>
               </div>
-            </div>
+            )}
           </div>
 
-          {/* Portal Switcher Links */}
-          <div className="mt-6 flex items-center justify-center gap-4 text-xs text-slate-500">
-            {portal !== 'hr' && (
-              <Link to="/login/hr" className="font-semibold hover:text-navy-800">
-                HR Portal
-              </Link>
-            )}
-            {portal !== 'employee' && (
-              <Link to="/login/employee" className="font-semibold hover:text-navy-800">
-                Employee Portal
-              </Link>
-            )}
-            {portal !== 'agency' && (
-              <Link to="/login/agency" className="font-semibold hover:text-navy-800">
-                Agency Portal
-              </Link>
-            )}
-          </div>
+          {/* Portal Switcher Links (Hidden on Recruitment Agency Login) */}
+          {portal !== 'agency' && (
+            <div className="mt-6 flex items-center justify-center gap-4 text-xs text-slate-500">
+              {portal !== 'hr' && (
+                <Link to="/login/hr" className="font-semibold hover:text-navy-800">
+                  HR Portal
+                </Link>
+              )}
+              {portal !== 'employee' && (
+                <Link to="/login/employee" className="font-semibold hover:text-navy-800">
+                  Employee Portal
+                </Link>
+              )}
+              {portal !== 'agency' && (
+                <Link to="/login/agency" className="font-semibold hover:text-navy-800">
+                  Agency Portal
+                </Link>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </div>
