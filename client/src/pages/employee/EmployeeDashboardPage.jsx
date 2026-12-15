@@ -53,7 +53,7 @@ export default function EmployeeDashboardPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2.5">
             <Link to="/employee/ideas" className="btn-secondary border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900">
-              <Lightbulb className="w-4 h-4 text-amber-600" /> Share an Idea
+              <Lightbulb className="w-4 h-4 text-amber-600" /> COVE Ideas
             </Link>
             <Link to="/employee/refer" className="btn-primary">
               <UserPlus className="w-4 h-4" /> Add Referral
@@ -111,7 +111,7 @@ export default function EmployeeDashboardPage() {
           </div>
           <div>
             <h3 className="text-base font-bold text-navy-900">
-              Have an Innovative or Crazy Idea? Share via Note or Voice!
+              COVE – Culling Out Innovative Ideas!
             </h3>
             <p className="text-xs text-slate-600 mt-1">
               Drop a quick text note or record a voice memo directly to HR. HR responds to every idea and easily shares standout ideas with Management!

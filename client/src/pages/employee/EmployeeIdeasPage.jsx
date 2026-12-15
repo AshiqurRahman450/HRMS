@@ -148,7 +148,7 @@ export default function EmployeeIdeasPage() {
   return (
     <div className="space-y-6 max-w-6xl">
       <PageHeader
-        title="Innovation & Crazy Ideas Box"
+        title="COVE – Culling Out Innovative Ideas!"
         subtitle="Share your innovative or crazy ideas via text notes or voice notes — HR responds directly and shares standout ideas straight with Management"
       />
 
@@ -157,7 +157,7 @@ export default function EmployeeIdeasPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tealbrand-500/20 border border-tealbrand-400/30 text-tealbrand-300 text-xs font-bold mb-3">
-              <Sparkles className="w-3.5 h-3.5" /> Open to Every Alpha Elevators Employee
+              <Sparkles className="w-3.5 h-3.5" /> COVE – Culling Out Innovative Ideas!
             </span>
             <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight">
               Got an Innovative or Crazy Idea? Let HR &amp; Management Hear It!

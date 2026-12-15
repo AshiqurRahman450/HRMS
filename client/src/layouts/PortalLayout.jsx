@@ -82,7 +82,7 @@ const NAV_BY_ROLE = {
         { label: 'My Dashboard', to: '/employee/dashboard', icon: LayoutDashboard },
         { label: 'Refer a Candidate', to: '/employee/refer', icon: UserPlus },
         { label: 'My Referrals', to: '/employee/referrals', icon: Share2 },
-        { label: 'Ideas & Innovation', to: '/employee/ideas', icon: Lightbulb },
+        { label: 'COVE – Culling Out Innovative Ideas!', to: '/employee/ideas', icon: Lightbulb, wrap: true },
         { label: 'Company Magazine', to: '/employee/magazine', icon: BookOpen },
         { label: 'My Profile', to: '/employee/profile', icon: UserCircle },
         { label: 'Notifications', to: '/employee/notifications', icon: Bell },
@@ -246,7 +246,7 @@ export default function PortalLayout() {
                     }
                   >
                     <Icon className="w-4 h-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
+                    <span className={item.wrap ? 'leading-snug' : 'truncate'}>{item.label}</span>
                   </NavLink>
                 );
               })}

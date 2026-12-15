@@ -324,7 +324,7 @@ export const respondToIdea = asyncHandler(async (req, res) => {
             <p style="margin:0 0 6px; font-size:12px; color:#64748b;"><strong>Status:</strong> ${escapeHtml(nextStatus)} &bull; <strong>Responded By:</strong> ${escapeHtml(req.user.name)}</p>
             <p style="margin:0; color:#0f172a;">${escapeHtml(cleanMessage)}</p>
           </div>
-          <p>Log in to your Employee Portal → <strong>Ideas &amp; Innovation</strong> to view the full update or reply.</p>
+          <p>Log in to your Employee Portal → <strong>COVE – Culling Out Innovative Ideas!</strong> to view the full update or reply.</p>
         `,
         triggeredBy: req.user._id,
       });
