@@ -173,8 +173,16 @@ export default function AgencyDashboardPage() {
                       <p className="font-medium text-slate-800">{c.applyingPosition}</p>
                       <p className="text-xs text-slate-500">{c.department}</p>
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 max-w-[260px]">
                       <StageBadge stage={c.currentStage} />
+                      {c.sharedFeedback && (
+                        <p
+                          title={c.sharedFeedback}
+                          className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-snug"
+                        >
+                          {c.sharedFeedback}
+                        </p>
+                      )}
                     </td>
                     <td className="py-3 px-4">
                       <StatusBadge status={c.offerStatus} />

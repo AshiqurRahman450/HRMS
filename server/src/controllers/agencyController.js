@@ -4,10 +4,27 @@ import Agency from '../models/Agency.js';
 import User from '../models/User.js';
 import Candidate from '../models/Candidate.js';
 import { ROLES } from '../config/constants.js';
+import { env } from '../config/env.js';
 import { AppError, asyncHandler, normalizeEmail } from '../utils/helpers.js';
 import { generateAgencyCode } from '../utils/idGenerator.js';
 import { finalizeUploadedFile, UPLOADS_ROOT } from '../services/storageService.js';
+import { sendEmail } from '../services/emailService.js';
 import { logAudit } from '../services/auditService.js';
+
+function escapeHtml(str = '') {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/\n/g, '<br/>');
+}
+
+function generateFriendlyAgencyPassword(agencyName = 'Agency') {
+  const letters = String(agencyName).replace(/[^a-zA-Z]/g, '').slice(0, 4).toUpperCase() || 'AGCY';
+  const rand = Math.floor(1000 + Math.random() * 9000);
+  return `Alpha@${letters}${rand}`;
+}
 
 function parseBool(val) {
   if (typeof val === 'boolean') return val;
@@ -34,6 +51,32 @@ export const listAgencies = asyncHandler(async (req, res) => {
       $group: {
         _id: '$agencyRef',
         submitted: { $sum: 1 },
+        inProgress: {
+          $sum: {
+            $cond: [
+              {
+                $in: [
+                  '$currentStage',
+                  [
+                    'New Application',
+                    'Screening',
+                    'Shortlisted',
+                    'Interview Scheduled',
+                    'Technical Interview',
+                    'HR Interview',
+                    'Management Interview',
+                    'Selected',
+                    'Offer Letter Generated',
+                    'Offer Accepted',
+                    'Joining Pending',
+                  ],
+                ],
+              },
+              1,
+              0,
+            ],
+          },
+        },
         shortlisted: {
           $sum: {
             $cond: [
@@ -77,6 +120,9 @@ export const listAgencies = asyncHandler(async (req, res) => {
         joined: {
           $sum: { $cond: [{ $in: ['$currentStage', ['Joined', 'Onboarding Completed']] }, 1, 0] },
         },
+        rejected: {
+          $sum: { $cond: [{ $eq: ['$currentStage', 'Rejected'] }, 1, 0] },
+        },
       },
     },
   ]);
@@ -85,7 +131,14 @@ export const listAgencies = asyncHandler(async (req, res) => {
 
   const data = agencies.map((a) => {
     const obj = a.toObject();
-    obj.metrics = statMap.get(String(a._id)) || { submitted: 0, shortlisted: 0, selected: 0, joined: 0 };
+    obj.metrics = statMap.get(String(a._id)) || {
+      submitted: 0,
+      inProgress: 0,
+      shortlisted: 0,
+      selected: 0,
+      joined: 0,
+      rejected: 0,
+    };
     return obj;
   });
 
@@ -162,6 +215,11 @@ export const createAgency = asyncHandler(async (req, res) => {
     termsDocument,
     status: 'Active',
     allowSalaryDocumentView: parseBool(allowSalaryDocumentView),
+    portalCredentials: {
+      loginEmail: normEmail,
+      shareablePassword: password,
+      passwordUpdatedAt: new Date(),
+    },
     userRef: agencyUser._id,
     createdBy: req.user._id,
   });
@@ -276,7 +334,7 @@ export const getAgencyTermsPdf = asyncHandler(async (req, res) => {
 });
 
 export const getMyAgencyProfile = asyncHandler(async (req, res) => {
-  const agency = await Agency.findById(req.user.agencyRef?._id || req.user.agencyRef);
+  const agency = await Agency.findById(req.user.agencyRef?._id || req.user.agencyRef).select('-portalCredentials');
   if (!agency) throw new AppError('Agency profile not found.', 404);
 
   const placements = await Candidate.find({
@@ -287,4 +345,159 @@ export const getMyAgencyProfile = asyncHandler(async (req, res) => {
     .select('candidateId name applyingPosition department currentStage joiningDate joiningStatus actualJoinedAt applicationDate');
 
   res.json({ success: true, data: { agency, placements } });
+});
+
+// POST /api/agencies/:id/reset-password  (HR sets or regenerates Agency Portal password for sharing)
+export const resetAgencyPassword = asyncHandler(async (req, res) => {
+  const agency = await Agency.findById(req.params.id);
+  if (!agency) throw new AppError('Agency not found.', 404);
+
+  const requestedPwd = String(req.body.newPassword || '').trim();
+  if (requestedPwd && requestedPwd.length < 6) {
+    throw new AppError('Password must be at least 6 characters long.', 400);
+  }
+  const finalPassword = requestedPwd || generateFriendlyAgencyPassword(agency.name);
+  const passwordHash = await User.hashPassword(finalPassword);
+
+  let agencyUser = agency.userRef ? await User.findById(agency.userRef) : null;
+  if (!agencyUser) {
+    agencyUser = await User.findOne({ email: agency.email });
+  }
+
+  if (agencyUser) {
+    agencyUser.passwordHash = passwordHash;
+    agencyUser.role = ROLES.AGENCY;
+    agencyUser.agencyRef = agency._id;
+    agencyUser.isActive = agency.status === 'Active';
+    agencyUser.isActivated = true;
+    await agencyUser.save();
+  } else {
+    agencyUser = await User.create({
+      name: agency.contactPerson || agency.name,
+      email: agency.email,
+      passwordHash,
+      role: ROLES.AGENCY,
+      phone: agency.phone,
+      designation: 'Recruitment Partner',
+      department: 'Agency Partner',
+      isActive: agency.status === 'Active',
+      isActivated: true,
+      agencyRef: agency._id,
+    });
+  }
+
+  agency.userRef = agencyUser._id;
+  agency.portalCredentials = {
+    ...(agency.portalCredentials?.toObject ? agency.portalCredentials.toObject() : agency.portalCredentials || {}),
+    loginEmail: agencyUser.email,
+    shareablePassword: finalPassword,
+    passwordUpdatedAt: new Date(),
+  };
+  await agency.save();
+
+  await logAudit({
+    req,
+    action: 'RESET_AGENCY_PASSWORD',
+    resourceType: 'Agency',
+    resourceId: agency._id,
+    details: { agencyCode: agency.agencyCode, name: agency.name, loginEmail: agencyUser.email },
+  });
+
+  res.json({
+    success: true,
+    message: `Portal password updated for ${agency.name}. You can now share the credentials directly.`,
+    data: {
+      loginEmail: agencyUser.email,
+      shareablePassword: finalPassword,
+      passwordUpdatedAt: agency.portalCredentials.passwordUpdatedAt,
+    },
+  });
+});
+
+// POST /api/agencies/:id/share-credentials  (HR emails Agency Portal Login directly to the agency)
+export const shareAgencyCredentials = asyncHandler(async (req, res) => {
+  const agency = await Agency.findById(req.params.id);
+  if (!agency) throw new AppError('Agency not found.', 404);
+
+  const recipientEmail = normalizeEmail(req.body.recipientEmail || agency.email);
+  if (!recipientEmail) {
+    throw new AppError('Please provide a recipient email address to send the login credentials.', 400);
+  }
+
+  const customNote = String(req.body.customNote || '').trim();
+  const configuredOrigin = String(req.body.portalOrigin || env.CLIENT_URL || '').replace(/\/+$/, '');
+  const portalBaseUrl =
+    configuredOrigin && !/^https?:\/\/(localhost|127\.0\.0\.1)/i.test(configuredOrigin)
+      ? configuredOrigin
+      : 'https://hrms.alphaelevators.io';
+  const loginUrl = `${portalBaseUrl}/login/agency`;
+
+  // Ensure a shareable password exists (if an old seeded agency doesn't have one yet, generate & apply it)
+  let loginEmail = agency.portalCredentials?.loginEmail || agency.email;
+  let shareablePassword = agency.portalCredentials?.shareablePassword || '';
+  if (!shareablePassword) {
+    shareablePassword = generateFriendlyAgencyPassword(agency.name);
+    const passwordHash = await User.hashPassword(shareablePassword);
+    if (agency.userRef) {
+      await User.findByIdAndUpdate(agency.userRef, { passwordHash, isActive: true, isActivated: true });
+    }
+    agency.portalCredentials = {
+      ...(agency.portalCredentials?.toObject ? agency.portalCredentials.toObject() : agency.portalCredentials || {}),
+      loginEmail,
+      shareablePassword,
+      passwordUpdatedAt: new Date(),
+    };
+  }
+
+  const candidateCount = await Candidate.countDocuments({ agencyRef: agency._id, source: 'Agency' });
+
+  const emailLog = await sendEmail({
+    to: recipientEmail,
+    subject: `Alpha Elevators Agency Portal Login — ${agency.name} (${agency.agencyCode})`,
+    templateKey: 'agency_portal_credentials',
+    htmlBody: `
+      <p>Dear <strong>${escapeHtml(agency.contactPerson || agency.name)}</strong>,</p>
+      <p>Your dedicated <strong>Alpha Elevators Recruitment Agency Portal</strong> account is active. Use the credentials below to track live stages &amp; feedback for your <strong>${candidateCount}</strong> submitted candidate(s) and submit new profiles:</p>
+      <div style="background:#f8fafc; border:1px solid #cbd5e1; border-left:4px solid #00B4BD; border-radius:8px; padding:16px 18px; margin:16px 0;">
+        <p style="margin:0 0 8px;"><strong>Agency Name:</strong> ${escapeHtml(agency.name)} (${escapeHtml(agency.agencyCode)})</p>
+        <p style="margin:0 0 8px;"><strong>Agency Portal Login URL:</strong> <a href="${escapeHtml(loginUrl)}" style="color:#0F2942; font-weight:bold;">${escapeHtml(loginUrl)}</a></p>
+        <p style="margin:0 0 8px;"><strong>Login Email:</strong> <code>${escapeHtml(loginEmail)}</code></p>
+        <p style="margin:0;"><strong>Password:</strong> <code>${escapeHtml(shareablePassword)}</code></p>
+      </div>
+      ${customNote ? `<p style="background:#eff6ff; padding:12px 14px; border-radius:6px; border:1px solid #bfdbfe;"><strong>Note from HR:</strong><br/>${escapeHtml(customNote)}</p>` : ''}
+      <p style="font-size:12px; color:#475569;"><em>Security Note: Your portal view is strictly restricted to candidates submitted by ${escapeHtml(agency.name)}. You may update your password anytime after logging in.</em></p>
+      <p>Warm regards,<br/><strong>${escapeHtml(req.user.name)}</strong><br/>Human Resources — Alpha Elevators</p>
+    `,
+    triggeredBy: req.user._id,
+  });
+
+  agency.portalCredentials = {
+    ...(agency.portalCredentials?.toObject ? agency.portalCredentials.toObject() : agency.portalCredentials || {}),
+    loginEmail,
+    shareablePassword,
+    lastSharedAt: new Date(),
+    lastSharedTo: recipientEmail,
+  };
+  await agency.save();
+
+  await logAudit({
+    req,
+    action: 'SHARE_AGENCY_CREDENTIALS',
+    resourceType: 'Agency',
+    resourceId: agency._id,
+    details: { agencyCode: agency.agencyCode, recipientEmail, emailStatus: emailLog?.status },
+  });
+
+  res.json({
+    success: true,
+    message: `Agency login credentials sent to ${recipientEmail} (Status: ${emailLog?.status || 'Sent'}).`,
+    data: {
+      loginUrl,
+      loginEmail,
+      shareablePassword,
+      lastSharedAt: agency.portalCredentials.lastSharedAt,
+      lastSharedTo: recipientEmail,
+      emailStatus: emailLog?.status || 'Sent',
+    },
+  });
 });

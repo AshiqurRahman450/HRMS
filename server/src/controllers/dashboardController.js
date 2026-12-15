@@ -366,7 +366,7 @@ export const getAgencyDashboard = asyncHandler(async (req, res) => {
 
   const candidates = await Candidate.find({ agencyRef: agencyId, source: 'Agency' })
     .sort({ createdAt: -1 })
-    .select('candidateId name email mobile applyingPosition department currentStage applicationDate joiningDate joiningStatus actualJoinedAt');
+    .select('candidateId name email mobile applyingPosition department location fromLocation currentStage excelStatus sharedFeedback applicationDate joiningDate joiningStatus actualJoinedAt');
 
   const candIds = candidates.map((c) => c._id);
   const [offers, upcomingInterviews] = await Promise.all([

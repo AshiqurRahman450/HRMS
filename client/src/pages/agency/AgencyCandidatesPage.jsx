@@ -160,8 +160,16 @@ export default function AgencyCandidatesPage() {
                         </div>
                         <p className="text-xs text-slate-500">{c.department}</p>
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 max-w-[260px]">
                         <StageBadge stage={c.currentStage} />
+                        {c.sharedFeedback && (
+                          <p
+                            title={c.sharedFeedback}
+                            className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-snug"
+                          >
+                            {c.sharedFeedback}
+                          </p>
+                        )}
                       </td>
                       <td className="py-3.5 px-4 text-xs">
                         {c.offerSummary ? (
@@ -220,6 +228,33 @@ export default function AgencyCandidatesPage() {
                 <span className="text-slate-600">
                   Expected Joining: <strong>{formatDate(detailBundle.candidate.joiningDate)}</strong>
                 </span>
+              </div>
+
+              {/* Candidate Details & HR Shared Feedback */}
+              <div className="p-4 rounded-xl border border-slate-200 bg-white space-y-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
+                  <div>
+                    <span className="text-slate-400 block">Location</span>
+                    <strong className="text-navy-900">{detailBundle.candidate.location || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">Qualification</span>
+                    <strong className="text-navy-900">{detailBundle.candidate.qualification || '—'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-slate-400 block">Experience</span>
+                    <strong className="text-navy-900">
+                      {detailBundle.candidate.experience || 0} yrs
+                      {detailBundle.candidate.noticePeriod ? ` • NP: ${detailBundle.candidate.noticePeriod}` : ''}
+                    </strong>
+                  </div>
+                </div>
+                {detailBundle.candidate.sharedFeedback && (
+                  <div className="pt-2 border-t border-slate-100">
+                    <span className="text-slate-400 block mb-0.5">HR Status / Shared Feedback</span>
+                    <p className="text-slate-800 font-medium">{detailBundle.candidate.sharedFeedback}</p>
+                  </div>
+                )}
               </div>
 
               {/* Offer Status */}

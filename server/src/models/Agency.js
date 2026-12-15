@@ -23,6 +23,13 @@ const agencySchema = new mongoose.Schema(
     },
     status: { type: String, enum: ['Active', 'Inactive'], default: 'Active', index: true },
     allowSalaryDocumentView: { type: Boolean, default: false },
+    portalCredentials: {
+      loginEmail: { type: String, default: '' },
+      shareablePassword: { type: String, default: '' },
+      passwordUpdatedAt: { type: Date, default: null },
+      lastSharedAt: { type: Date, default: null },
+      lastSharedTo: { type: String, default: '' },
+    },
     userRef: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
     notes: { type: String, default: '' },
     createdBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },

@@ -197,6 +197,24 @@ export default function CandidateProfilePage() {
               <span className="text-slate-500">Applied Date:</span>
               <strong className="text-navy-900">{formatDate(candidate.applicationDate)}</strong>
             </div>
+            {candidate.fromLocation && (
+              <div className="flex justify-between">
+                <span className="text-slate-500">Origin / From:</span>
+                <strong className="text-navy-900">{candidate.fromLocation}</strong>
+              </div>
+            )}
+            {candidate.noticePeriod && (
+              <div className="flex justify-between">
+                <span className="text-slate-500">Notice Period:</span>
+                <strong className="text-navy-900">{candidate.noticePeriod}</strong>
+              </div>
+            )}
+            {candidate.willingToRelocate && (
+              <div className="flex justify-between">
+                <span className="text-slate-500">Relocate:</span>
+                <strong className="text-navy-900">{candidate.willingToRelocate}</strong>
+              </div>
+            )}
             {candidate.joiningDate && (
               <div className="flex justify-between">
                 <span className="text-slate-500">Joining Date:</span>

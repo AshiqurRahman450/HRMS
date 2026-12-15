@@ -42,6 +42,8 @@ export default function CandidatesPage() {
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [stage, setStage] = useState(searchParams.get('stage') || 'all');
   const [source, setSource] = useState(searchParams.get('source') || 'all');
+  const [agencyId, setAgencyId] = useState(searchParams.get('agencyId') || 'all');
+  const [agencies, setAgencies] = useState([]);
   const [department, setDepartment] = useState('all');
   const [duplicatesOnly, setDuplicatesOnly] = useState(false);
   const [page, setPage] = useState(1);
@@ -60,6 +62,7 @@ export default function CandidatesPage() {
         ...(search ? { search } : {}),
         ...(stage !== 'all' ? { stage } : {}),
         ...(source !== 'all' ? { source } : {}),
+        ...(agencyId !== 'all' ? { agencyId } : {}),
         ...(department !== 'all' ? { department } : {}),
         ...(duplicatesOnly ? { duplicatesOnly: 'true' } : {}),
       });
@@ -74,8 +77,15 @@ export default function CandidatesPage() {
   };
 
   useEffect(() => {
+    api
+      .get('/agencies')
+      .then((res) => setAgencies(res.data.data || []))
+      .catch(() => {});
+  }, []);
+
+  useEffect(() => {
     loadCandidates();
-  }, [page, stage, source, department, duplicatesOnly]);
+  }, [page, stage, source, agencyId, department, duplicatesOnly]);
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
@@ -147,6 +157,7 @@ export default function CandidatesPage() {
               key={tab.label}
               onClick={() => {
                 setSource(tab.src);
+                if (tab.src !== 'Agency') setAgencyId('all');
                 setDuplicatesOnly(tab.dup);
                 setPage(1);
               }}
@@ -166,7 +177,7 @@ export default function CandidatesPage() {
       {/* Filters & Search */}
       <div className="card p-4">
         <form onSubmit={handleSearchSubmit} className="grid grid-cols-1 md:grid-cols-12 gap-3">
-          <div className="md:col-span-5 relative">
+          <div className="md:col-span-4 relative">
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               value={search}
@@ -175,7 +186,25 @@ export default function CandidatesPage() {
               className="input-field pl-10"
             />
           </div>
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
+            <select
+              value={agencyId}
+              onChange={(e) => {
+                setAgencyId(e.target.value);
+                if (e.target.value !== 'all') setSource('Agency');
+                setPage(1);
+              }}
+              className="input-field"
+            >
+              <option value="all">All Agencies</option>
+              {agencies.map((ag) => (
+                <option key={ag._id} value={ag._id}>
+                  {ag.name} ({ag.metrics?.submitted || 0})
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="md:col-span-2">
             <select
               value={stage}
               onChange={(e) => {
@@ -184,7 +213,7 @@ export default function CandidatesPage() {
               }}
               className="input-field"
             >
-              <option value="all">All Pipeline Stages</option>
+              <option value="all">All Stages</option>
               {PIPELINE_STAGES.map((st) => (
                 <option key={st} value={st}>
                   {st}
@@ -290,8 +319,16 @@ export default function CandidatesPage() {
                           {c.agencyName || c.referredByName || 'Direct'}
                         </p>
                       </td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 max-w-[260px]">
                         <StageBadge stage={c.currentStage} />
+                        {c.sharedFeedback && (
+                          <p
+                            title={c.sharedFeedback}
+                            className="text-[11px] text-slate-500 mt-1 line-clamp-2 leading-snug"
+                          >
+                            {c.sharedFeedback}
+                          </p>
+                        )}
                         {c.convertedEmployeeId && (
                           <p className="text-[11px] font-mono font-bold text-emerald-700 mt-1">
                             EMP: {c.convertedEmployeeId}
