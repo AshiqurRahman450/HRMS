@@ -75,8 +75,8 @@ export default function OnboardingDashboardPage() {
 
       {/* Onboarding & Joining KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-        <StatCard label="Offers Accepted" value={stats.offersAccepted} icon={FileCheck2} accent="blue" onClick={() => navigate('/hr/offers')} />
-        <StatCard label="Joining Pending" value={stats.joiningPending} icon={Clock} accent="amber" onClick={() => navigate('/hr/joining-reminders')} />
+        <StatCard label="Offers Accepted" value={stats.offersAccepted} icon={FileCheck2} accent="blue" onClick={() => navigate('/hr/offers?status=Accepted')} />
+        <StatCard label="Joining Pending" value={stats.joiningPending} icon={Clock} accent="amber" onClick={() => navigate('/hr/candidates?stage=Joining+Pending')} />
         <StatCard label="Employees Joined" value={stats.employeesJoined} icon={UserCheck} accent="emerald" onClick={() => navigate('/hr/candidates?stage=Joined')} />
         <StatCard label="Onboarding Pending" value={stats.onboardingPending} icon={ClipboardList} accent="amber" onClick={() => navigate('/hr/onboarding')} />
         <StatCard label="Onboarding Completed" value={stats.onboardingCompleted} icon={BadgeCheck} accent="teal" onClick={() => navigate('/hr/employees')} />

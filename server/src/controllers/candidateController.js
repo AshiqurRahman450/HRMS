@@ -62,7 +62,13 @@ export const listCandidates = asyncHandler(async (req, res) => {
     filter.source = 'Employee Referral';
   }
 
-  if (stage && stage !== 'all') filter.currentStage = stage;
+  if (stage && stage !== 'all') {
+    const stages = String(stage)
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+    filter.currentStage = stages.length > 1 ? { $in: stages } : stages[0];
+  }
   if (source && source !== 'all' && req.user.role === ROLES.HR) filter.source = source;
   if (department && department !== 'all') filter.department = department;
   if (agencyId && req.user.role === ROLES.HR) filter.agencyRef = agencyId;

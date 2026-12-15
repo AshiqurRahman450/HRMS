@@ -214,6 +214,9 @@ export default function CandidatesPage() {
               className="input-field"
             >
               <option value="all">All Stages</option>
+              <option value="Interview Scheduled,Technical Interview,HR Interview,Management Interview">
+                All Interview Stages
+              </option>
               {PIPELINE_STAGES.map((st) => (
                 <option key={st} value={st}>
                   {st}

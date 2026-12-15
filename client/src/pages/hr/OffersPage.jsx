@@ -31,10 +31,12 @@ export default function OffersPage() {
   const toast = useToast();
   const [searchParams] = useSearchParams();
   const preselectCandId = searchParams.get('candidateId') || '';
+  const initialStatus = searchParams.get('status') || 'all';
   const handledPreselectRef = useRef('');
 
   const [offers, setOffers] = useState([]);
   const [candidates, setCandidates] = useState([]);
+  const [statusFilter, setStatusFilter] = useState(initialStatus);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState('');
 
@@ -101,7 +103,11 @@ export default function OffersPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const [oRes, cRes] = await Promise.all([api.get('/offers?limit=50'), api.get('/candidates?limit=500')]);
+      const offerQuery = statusFilter !== 'all' ? `&status=${encodeURIComponent(statusFilter)}` : '';
+      const [oRes, cRes] = await Promise.all([
+        api.get(`/offers?limit=50${offerQuery}`),
+        api.get('/candidates?limit=500'),
+      ]);
       setOffers(oRes.data.data || []);
       let eligible = (cRes.data.data || []).filter((c) => Boolean(c.candidateId));
 
@@ -144,7 +150,7 @@ export default function OffersPage() {
 
   useEffect(() => {
     load();
-  }, [preselectCandId]);
+  }, [preselectCandId, statusFilter]);
 
   const handleCandidateSelect = (cid) => {
     const match = candidates.find((c) => c._id === cid);
@@ -252,6 +258,24 @@ export default function OffersPage() {
           </button>
         }
       />
+
+      {/* Offer Status Filter Tabs */}
+      <div className="flex flex-wrap gap-2">
+        {['all', 'Draft', 'Pending Approval', 'Approved', 'Sent', 'Accepted', 'Declined'].map((st) => (
+          <button
+            key={st}
+            type="button"
+            onClick={() => setStatusFilter(st)}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              statusFilter === st
+                ? 'bg-navy-800 text-white border-navy-800'
+                : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+            }`}
+          >
+            {st === 'all' ? 'All Offers' : st}
+          </button>
+        ))}
+      </div>
 
       <div className="card overflow-hidden">
         {loading ? (

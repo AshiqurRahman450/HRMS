@@ -526,9 +526,7 @@ export const getOnboardingDashboard = asyncHandler(async (_req, res) => {
     recentOnboardings,
     submittedCount,
   ] = await Promise.all([
-    Candidate.countDocuments({
-      currentStage: { $in: ['Offer Accepted', 'Joining Pending', 'Joined', 'Onboarding Completed'] },
-    }),
+    OfferLetter.countDocuments({ status: 'Accepted' }),
     Candidate.countDocuments({ currentStage: 'Joining Pending' }),
     Candidate.countDocuments({ currentStage: { $in: ['Joined', 'Onboarding Completed'] } }),
     Onboarding.countDocuments({ status: { $nin: ['Completed'] } }),

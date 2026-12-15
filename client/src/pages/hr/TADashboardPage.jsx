@@ -76,10 +76,18 @@ export default function TADashboardPage() {
         <StatCard label="Total Candidates" value={stats.totalCandidates} icon={Users} accent="navy" onClick={() => navigate('/hr/candidates')} />
         <StatCard label="New Applications" value={stats.newApplications} icon={UserPlus} accent="blue" onClick={() => navigate('/hr/candidates?stage=New+Application')} />
         <StatCard label="Screening" value={stats.screening} icon={SearchCheck} accent="teal" onClick={() => navigate('/hr/candidates?stage=Screening')} />
-        <StatCard label="Interviews Scheduled" value={stats.interviewsScheduled} icon={CalendarClock} accent="violet" onClick={() => navigate('/hr/interviews')} />
+        <StatCard
+          label="Interviews Scheduled"
+          value={stats.interviewsScheduled}
+          icon={CalendarClock}
+          accent="violet"
+          onClick={() =>
+            navigate('/hr/candidates?stage=Interview+Scheduled,Technical+Interview,HR+Interview,Management+Interview')
+          }
+        />
         <StatCard label="Selected Candidates" value={stats.selectedCandidates} icon={Award} accent="emerald" onClick={() => navigate('/hr/candidates?stage=Selected')} />
         <StatCard label="Offers Sent" value={stats.offersSent} icon={FileCheck2} accent="blue" onClick={() => navigate('/hr/offers')} />
-        <StatCard label="Joining Pending" value={stats.joiningPending} icon={Clock} accent="amber" onClick={() => navigate('/hr/joining-reminders')} />
+        <StatCard label="Joining Pending" value={stats.joiningPending} icon={Clock} accent="amber" onClick={() => navigate('/hr/candidates?stage=Joining+Pending')} />
         <StatCard label="Employees Joined" value={stats.employeesJoined} icon={UserCheck} accent="emerald" onClick={() => navigate('/hr/candidates?stage=Joined')} />
         <StatCard label="Onboarding Pending" value={stats.onboardingPending} icon={ClipboardList} accent="amber" onClick={() => navigate('/hr/onboarding')} />
       </div>
