@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { CalendarPlus, Star, Edit3, Video, MapPin, Phone } from 'lucide-react';
 import api from '../../services/api';
@@ -23,6 +23,7 @@ export default function InterviewsPage() {
   const toast = useToast();
   const [searchParams] = useSearchParams();
   const preselectCandidateId = searchParams.get('candidateId') || '';
+  const handledPreselectRef = useRef('');
 
   const [interviews, setInterviews] = useState([]);
   const [candidates, setCandidates] = useState([]);
@@ -65,11 +66,34 @@ export default function InterviewsPage() {
     try {
       const [ivRes, candRes] = await Promise.all([
         api.get(`/interviews?limit=50${resultFilter !== 'all' ? `&result=${resultFilter}` : ''}`),
-        api.get('/candidates?limit=100'),
+        api.get('/candidates?limit=500'),
       ]);
       setInterviews(ivRes.data.data || []);
       // Only candidates that have moved past New Application (have Candidate ID) can be interviewed
-      setCandidates((candRes.data.data || []).filter((c) => Boolean(c.candidateId)));
+      let eligible = (candRes.data.data || []).filter((c) => Boolean(c.candidateId));
+
+      if (preselectCandidateId) {
+        let match = eligible.find((c) => String(c._id) === String(preselectCandidateId));
+        if (!match) {
+          try {
+            const singleRes = await api.get(`/candidates/${preselectCandidateId}`);
+            const singleCand = singleRes.data?.data?.candidate;
+            if (singleCand && singleCand.candidateId) {
+              eligible = [singleCand, ...eligible];
+              match = singleCand;
+            }
+          } catch {
+            // ignore if invalid ID
+          }
+        }
+        if (match && handledPreselectRef.current !== preselectCandidateId) {
+          handledPreselectRef.current = preselectCandidateId;
+          setSchedForm((prev) => ({ ...prev, candidateRef: match._id }));
+          setScheduleOpen(true);
+        }
+      }
+
+      setCandidates(eligible);
     } catch (err) {
       toast.error(extractErrorMessage(err));
     } finally {
@@ -79,7 +103,7 @@ export default function InterviewsPage() {
 
   useEffect(() => {
     load();
-  }, [resultFilter]);
+  }, [resultFilter, preselectCandidateId]);
 
   const handleSchedule = async (e) => {
     e.preventDefault();

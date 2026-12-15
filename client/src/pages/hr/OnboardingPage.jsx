@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ClipboardPlus,
@@ -25,6 +25,7 @@ export default function OnboardingPage() {
   const toast = useToast();
   const [searchParams] = useSearchParams();
   const preselectCandId = searchParams.get('candidateId') || '';
+  const handledPreselectRef = useRef('');
 
   const [onboardings, setOnboardings] = useState([]);
   const [candidates, setCandidates] = useState([]);
@@ -47,14 +48,38 @@ export default function OnboardingPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const [obRes, cRes] = await Promise.all([api.get('/onboarding'), api.get('/candidates?limit=100')]);
+      const [obRes, cRes] = await Promise.all([api.get('/onboarding'), api.get('/candidates?limit=500')]);
       const obList = obRes.data.data || [];
       setOnboardings(obList);
-      setCandidates(
-        (cRes.data.data || []).filter((c) =>
-          ['Joined', 'Joining Pending', 'Offer Accepted'].includes(c.currentStage)
-        )
+      let eligible = (cRes.data.data || []).filter((c) =>
+        ['Joined', 'Joining Pending', 'Offer Accepted'].includes(c.currentStage)
       );
+      if (preselectCandId) {
+        let match = eligible.find((c) => String(c._id) === String(preselectCandId));
+        if (!match) {
+          try {
+            const singleRes = await api.get(`/candidates/${preselectCandId}`);
+            const singleCand = singleRes.data?.data?.candidate;
+            if (singleCand) {
+              eligible = [singleCand, ...eligible];
+              match = singleCand;
+            }
+          } catch {
+            // ignore
+          }
+        }
+        if (match && handledPreselectRef.current !== preselectCandId) {
+          handledPreselectRef.current = preselectCandId;
+          setInitForm((prev) => ({
+            ...prev,
+            candidateRef: match._id,
+            workLocation:
+              match.location && match.location !== 'Not Specified' ? match.location : prev.workLocation,
+          }));
+          setInitModal(true);
+        }
+      }
+      setCandidates(eligible);
       if (reviewModal) {
         const fresh = obList.find((o) => o._id === reviewModal._id);
         if (fresh) setReviewModal(fresh);
@@ -68,7 +93,7 @@ export default function OnboardingPage() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [preselectCandId]);
 
   const handleInitiate = async (e) => {
     e.preventDefault();

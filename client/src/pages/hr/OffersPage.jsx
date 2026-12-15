@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   FilePlus2,
@@ -31,6 +31,7 @@ export default function OffersPage() {
   const toast = useToast();
   const [searchParams] = useSearchParams();
   const preselectCandId = searchParams.get('candidateId') || '';
+  const handledPreselectRef = useRef('');
 
   const [offers, setOffers] = useState([]);
   const [candidates, setCandidates] = useState([]);
@@ -100,22 +101,40 @@ export default function OffersPage() {
   const load = async () => {
     setLoading(true);
     try {
-      const [oRes, cRes] = await Promise.all([api.get('/offers?limit=50'), api.get('/candidates?limit=100')]);
+      const [oRes, cRes] = await Promise.all([api.get('/offers?limit=50'), api.get('/candidates?limit=500')]);
       setOffers(oRes.data.data || []);
-      const eligible = (cRes.data.data || []).filter((c) => Boolean(c.candidateId));
-      setCandidates(eligible);
+      let eligible = (cRes.data.data || []).filter((c) => Boolean(c.candidateId));
+
       if (preselectCandId) {
-        const match = eligible.find((c) => c._id === preselectCandId);
-        if (match) {
+        let match = eligible.find((c) => String(c._id) === String(preselectCandId));
+        if (!match) {
+          try {
+            const singleRes = await api.get(`/candidates/${preselectCandId}`);
+            const singleCand = singleRes.data?.data?.candidate;
+            if (singleCand && singleCand.candidateId) {
+              eligible = [singleCand, ...eligible];
+              match = singleCand;
+            }
+          } catch {
+            // ignore if invalid ID
+          }
+        }
+        if (match && handledPreselectRef.current !== preselectCandId) {
+          handledPreselectRef.current = preselectCandId;
           setForm((prev) => ({
             ...prev,
             candidateRef: match._id,
             designation: match.applyingPosition || prev.designation,
             department: match.department || prev.department,
-            ctc: match.expectedSalary || prev.ctc,
+            jobLocation:
+              match.location && match.location !== 'Not Specified' ? match.location : prev.jobLocation,
+            ctc: match.expectedSalary > 0 ? match.expectedSalary : prev.ctc,
           }));
+          setCreateOpen(true);
         }
       }
+
+      setCandidates(eligible);
     } catch (err) {
       toast.error(extractErrorMessage(err));
     } finally {
@@ -125,7 +144,7 @@ export default function OffersPage() {
 
   useEffect(() => {
     load();
-  }, []);
+  }, [preselectCandId]);
 
   const handleCandidateSelect = (cid) => {
     const match = candidates.find((c) => c._id === cid);
