@@ -54,6 +54,17 @@ export const AGENCY_JOB_OPENINGS = [
     docRef: 'PGD/CRM/JD/CRMTS/AE/V1.0',
     pdfUrl: '/jds/AECRM05_CRM_Executive_Customer_Succession.pdf',
   },
+  {
+    jobId: 'AESLS06',
+    title: 'Business Development Manager (BDM)',
+    department: 'Sales / Business Development',
+    location: 'Bengaluru',
+    employmentType: 'Full-time',
+    reportsTo: 'Assistant Vice President / Sales Head',
+    experienceHint: '3 to 6 years',
+    docRef: 'PGD/SLS/JD/BDM/AE/V1.0',
+    pdfUrl: '/jds/AESLS06_Business_Development_Manager_BDM.pdf',
+  },
 ];
 
 export const JD_DEPARTMENTS = Array.from(new Set(AGENCY_JOB_OPENINGS.map((j) => j.department)));
