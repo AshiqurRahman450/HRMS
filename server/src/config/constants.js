@@ -89,6 +89,7 @@ export const DEFAULT_DEPARTMENTS = [
   'Engineering/ Operations',
   'CRM/ Customer Succession',
   'Sales / Business Development',
+  'Engineering / Design',
   'Field Operations & Installation',
   'Service & Maintenance',
   'Engineering & Design',

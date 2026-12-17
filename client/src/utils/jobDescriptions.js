@@ -65,6 +65,17 @@ export const AGENCY_JOB_OPENINGS = [
     docRef: 'PGD/SLS/JD/BDM/AE/V1.0',
     pdfUrl: '/jds/AESLS06_Business_Development_Manager_BDM.pdf',
   },
+  {
+    jobId: 'AEDES01',
+    title: 'Technical Designer (Elevator Design, SolidWorks)',
+    department: 'Engineering / Design',
+    location: 'Chennai, Tamil Nadu',
+    employmentType: 'Full-time',
+    reportsTo: 'Head of Engineering / Senior Design Engineer',
+    experienceHint: 'Minimum 2 years',
+    docRef: 'PGD/OPS/JD/TD/AE/V1.0',
+    pdfUrl: '/jds/AEDES01_Technical_Designer.pdf',
+  },
 ];
 
 export const JD_DEPARTMENTS = Array.from(new Set(AGENCY_JOB_OPENINGS.map((j) => j.department)));
